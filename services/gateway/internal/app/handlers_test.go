@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	authv1 "github.com/Swiftmeds-bht/Swiftmeds/proto/gen/go/auth/v1"
+	commonv1 "github.com/Swiftmeds-bht/Swiftmeds/proto/gen/go/common/v1"
 	feedbackv1 "github.com/Swiftmeds-bht/Swiftmeds/proto/gen/go/feedback/v1"
 	holdsv1 "github.com/Swiftmeds-bht/Swiftmeds/proto/gen/go/holds/v1"
 	watchlistv1 "github.com/Swiftmeds-bht/Swiftmeds/proto/gen/go/watchlist/v1"
@@ -256,6 +257,23 @@ func TestWatchlistHandlerRejectsInvalidRequests(t *testing.T) {
 
 type fakeFeedbackClient struct {
 	request *feedbackv1.SubmitFeedbackRequest
+	// list is the last ListPharmacyFeedback request; listErr, when set, is returned instead of a page.
+	list    *feedbackv1.ListPharmacyFeedbackRequest
+	listErr error
+}
+
+func (f *fakeFeedbackClient) ListPharmacyFeedback(_ context.Context, req *feedbackv1.ListPharmacyFeedbackRequest) (*feedbackv1.ListPharmacyFeedbackResponse, error) {
+	f.list = req
+	if f.listErr != nil {
+		return nil, f.listErr
+	}
+	return &feedbackv1.ListPharmacyFeedbackResponse{
+		Feedback: []*feedbackv1.Feedback{
+			{FeedbackId: "f-2", HoldId: "h-2", PharmacyId: req.GetPharmacyId(), ProductId: "p-1", WasInStock: false, Rating: 2, Comment: "Shelf was empty"},
+			{FeedbackId: "f-1", HoldId: "h-1", PharmacyId: req.GetPharmacyId(), ProductId: "p-1", WasInStock: true, Rating: 5},
+		},
+		Page: &commonv1.PageResponse{NextPageToken: "next-1"},
+	}, nil
 }
 
 func (f *fakeFeedbackClient) SubmitFeedback(_ context.Context, req *feedbackv1.SubmitFeedbackRequest) (*feedbackv1.SubmitFeedbackResponse, error) {

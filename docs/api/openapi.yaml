@@ -918,7 +918,13 @@ paths:
       tags: [Feedback]
       operationId: listPharmacyFeedback
       summary: List the feedback patients left about a pharmacy
-      x-status: planned
+      description: |
+        What patients said after collecting at the pharmacy, newest first, so the
+        pharmacy can act on it. Only the pharmacy's own staff and admins (the token's
+        pharmacy must be `pharmacyId`). No patient IDs are returned. A page holds 20
+        items by default and at most 100; pass `page.nextPageToken` as `pageToken`
+        for the next page.
+      x-status: implemented
       x-grpc: swiftmed.feedback.v1.FeedbackService/ListPharmacyFeedback
       x-roles: [ROLE_PHARMACY_STAFF, ROLE_ADMIN]
       parameters:

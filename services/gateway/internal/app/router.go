@@ -198,6 +198,7 @@ func NewRouter(cfg Config, logger *slog.Logger, opts ...RouterOption) http.Handl
 	}
 	if wired.feedback != nil {
 		mux.Handle("POST /api/v1/holds/{holdId}/feedback", feedbackHandler(wired.feedback, logger))
+		mux.Handle("GET /api/v1/pharmacies/{pharmacyId}/feedback", pharmacyFeedbackHandler(wired.feedback, logger))
 	}
 	if wired.notifications != nil {
 		mux.Handle("GET /api/v1/notifications", notificationsHandler(wired.notifications, logger))
