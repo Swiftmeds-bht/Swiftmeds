@@ -9,6 +9,10 @@ gateway and services, with no mocks.
 |---|---|---|
 | [reserve_and_collect.cy.js](cypress/e2e/reserve_and_collect.cy.js) | Reserving gives a pickup code and reserves the stock; the pharmacist collects with the right code; a wrong code is refused; cancelling gives the stock back | TC-010, TC-014, TC-016 |
 | [rejected_and_expired.cy.js](cypress/e2e/rejected_and_expired.cy.js) | Rejected when the stock ran out after the search; expired when not collected in time, with the stock released and the hold gone from the pharmacist's list | TC-031, TC-011, TC-015 |
+| [accessibility_mobile.cy.js](cypress/e2e/accessibility_mobile.cy.js) | axe WCAG 2.1 AA checks (including contrast), keyboard skip link, phone-width overflow, patient and dashboard pages | SCRUM-79 |
+
+SCRUM-79 browser run status and manual device results are recorded in
+[accessibility-mobile-summary.md](accessibility-mobile-summary.md).
 
 ## Run
 
