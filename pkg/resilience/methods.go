@@ -82,6 +82,11 @@ var nonRetryableMethods = map[string]struct{}{
 	// Makes the account a pharmacy's staff account (SCRUM-141). Idempotent, but
 	// it changes state, so the gateway calls it once and reports any failure.
 	"/swiftmed.auth.v1.AuthService/LinkPharmacy": {},
+	// Password reset and change (SCRUM-147). A retry could issue a second reset
+	// token, or present a reset token the first call already used up.
+	"/swiftmed.auth.v1.AuthService/CreatePasswordResetToken": {},
+	"/swiftmed.auth.v1.AuthService/ResetPassword":            {},
+	"/swiftmed.auth.v1.AuthService/ChangePassword":           {},
 
 	"/swiftmed.catalog.v1.CatalogService/CreateProduct": {},
 
