@@ -20,6 +20,7 @@ resources:
   - pdb.yaml
   - backup.yaml
   - seed.yaml
+  - sweepers.yaml
   # gRPC services, one file each (Deployment, Service, Ingress route).
   - services/analytics.yaml
   - services/auth.yaml
@@ -46,6 +47,9 @@ configMapGenerator:
   # reads it. Overlays may change single keys (behavior: merge).
   - name: swiftmed-config
     envs: [config.env]
+  # The script the sweeper CronJobs run (sweepers.yaml); Docker Compose mounts the same file.
+  - name: swiftmed-sweepers
+    files: [sweepers/call-internal.sh]
 
 # The Secret "swiftmed-secrets" (keys: secrets.env.example) comes from the
 # overlay: a sealed secret in prod, a local file in local.

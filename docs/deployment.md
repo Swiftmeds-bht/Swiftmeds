@@ -233,11 +233,61 @@ deploy/k8s/overlays/prod/tunnel-urls.sh        # prints the site, portal and API
 
 A URL stays the same while the `public-tunnel` pod runs and **changes when it
 restarts** (a laptop restart, a node drain). After that, print the new URLs and
-point the workers at the new API URL (below).
+point the workers at the new API URL (below). Holds keep expiring meanwhile:
+the in-cluster CronJobs do not use the tunnel (see How the sweeps run).
+
+### How the sweeps run (SCRUM-151)
+
+Two scheduled jobs keep the data correct: the **hold-expiry sweep** (every
+minute: holds past their time turn EXPIRED and their stock goes back on sale)
+and the **freshness decay** (hourly). Both are calls to the gateway's internal
+routes with the shared worker secret (`WORKER_SHARED_SECRET`):
+`POST /api/v1/internal/expiry/sweep` and `POST /api/v1/internal/freshness/decay`.
+
+| Environment | What calls them | Notes |
+|---|---|---|
+| Kubernetes (both overlays) | CronJobs `hold-expiry-sweep` (`* * * * *`) and `freshness-decay` (`0 * * * *`) in `deploy/k8s/base/sweepers.yaml` | Call the `gateway` Service inside the cluster, so a changed tunnel URL does not stop them. Only pods labelled `swiftmed/gateway-client` may reach the gateway directly (NetworkPolicy `gateway-from-sweepers`). |
+| Docker Compose | Services `hold-expiry-sweeper` (every 60 s) and `freshness-decay-sweeper` (every hour) | Same script (`deploy/k8s/base/sweepers/call-internal.sh`). Each turns **unhealthy** when its calls stop succeeding, so `make up` fails instead of hiding it. |
+| Off-cluster | The Cloudflare Workers `workers/hold-expiry` and `workers/freshness-decay` | Optional now. They reach the cluster through the API tunnel; when that URL changes they fail, and the CronJobs keep going. |
+
+Running both a CronJob and a Worker is fine: a sweep expires each hold once
+(Expiry settles each deadline once, and Holds ignores a hold that is no longer
+ACTIVE), and a decay recomputes from the time it is given, so repeating either
+changes nothing.
+
+Check the CronJobs:
+
+```bash
+kubectl -n swiftmed get cronjobs -l app.kubernetes.io/part-of=swiftmed-sweepers
+kubectl -n swiftmed get jobs -l app.kubernetes.io/part-of=swiftmed-sweepers      # recent runs
+kubectl -n swiftmed logs -l app.kubernetes.io/name=hold-expiry-sweep --tail=5    # "ok: {"expiredHoldIds":[...]}"
+kubectl -n swiftmed create job sweep-now --from=cronjob/hold-expiry-sweep         # one run now
+```
+
+A failed run logs why (`401 Unauthorized`: the cluster's `WORKER_SHARED_SECRET`
+does not match the gateway's; `can't connect`: the gateway is down) and the
+next run tries again a minute later.
+
+**Prove it works without the Worker.** `scripts/expiry-smoke-test.sh` (or
+`.ps1` on Windows; `make expiry-smoke`) reserves a hold and waits for it to turn
+EXPIRED *without calling the sweep itself*, so only the stack's own sweeper can
+do it. Then it checks the unit went back on sale and that two more manual
+sweeps change nothing. Holds must be short for this:
+
+```bash
+HOLDS_HOLD_DURATION=60s EXPIRY_HOLD_DURATION=60s \
+  docker compose -f deploy/docker-compose.yml --env-file .env up -d --wait
+make expiry-smoke
+```
+
+On a cluster, set both durations to `60s` in the overlay's config, apply, and run
+the script with `GATEWAY=<the API URL>`. With no sweeper running, the script
+fails with the hold still ACTIVE after its deadline; this is the Sprint 6 bug.
 
 **Cloudflare Workers.** Both workers (`workers/hold-expiry`, every minute, and
 `workers/freshness-decay`, hourly) call the gateway's internal routes with the
-shared secret. Deploy them to your Cloudflare account, pointed at the current
+shared secret. They are the off-cluster option: the CronJobs above do the same
+work inside the cluster. Deploy them to your Cloudflare account, pointed at the current
 API URL:
 
 1. Create an API token: dash.cloudflare.com -> My Profile -> API Tokens -> Create

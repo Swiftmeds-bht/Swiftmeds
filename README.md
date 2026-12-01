@@ -25,7 +25,7 @@ Tutors: Mr. Pema Namgay and Mr. Nima
 - **REST in, gRPC out:** clients call the API gateway over REST, and services talk to each other over gRPC.
 - **RabbitMQ** carries events. The reservation saga (Holds and Inventory) runs on choreographed events.
 - **Traefik** handles service discovery and round-robin load balancing.
-- **Cloudflare Workers** run scheduled jobs: expiring reservations and decaying stock freshness.
+- **Scheduled jobs** expire reservations (every minute) and decay stock freshness (hourly): Kubernetes CronJobs and Docker Compose sweeper services inside the cluster, with the **Cloudflare Workers** as an optional off-cluster caller (SCRUM-151).
 - **Next.js** powers the one SwiftMed web app (`web/swiftmed`): patients at `/` and pharmacy staff at `/pharmacy-portal` (SCRUM-139). `make up` runs it in Docker.
 
 Diagrams (system context, containers, events, the reservation saga) are in
@@ -67,6 +67,7 @@ cp .env.example .env    # then change the secrets
 make proto              # generate gRPC code
 make up                 # build and start all 20 services, Postgres, RabbitMQ and Traefik, wait until all are healthy, then seed demo data
 make smoke              # search -> reserve -> collect through the gateway, to check the stack works
+make expiry-smoke       # a hold expires on its own (the stack's sweeper, no Worker); needs short holds, see docs/deployment.md
 make seed               # load the demo data again (safe to repeat)
 make down               # stop everything
 ```
@@ -150,6 +151,8 @@ docker compose -f deploy/docker-compose.yml --env-file .env --profile seed run -
 docker compose -f deploy/docker-compose.yml --env-file .env ps
 # make smoke
 powershell -ExecutionPolicy Bypass -File scripts/smoke-test.ps1
+# make expiry-smoke (start the stack with short holds first, see docs/deployment.md)
+powershell -ExecutionPolicy Bypass -File scripts/expiry-smoke-test.ps1
 # make down
 docker compose -f deploy/docker-compose.yml --env-file .env down
 ```
