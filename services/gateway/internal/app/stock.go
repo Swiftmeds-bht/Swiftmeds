@@ -21,7 +21,7 @@ type setStockBody struct {
 }
 
 // stockHandler serves the pharmacy dashboard's stock list and stock edit
-// (SCRUM-58). The Auth middleware already limits /api/v1/pharmacies/* to
+// (SCRUM-58), and one stock level (SCRUM-150). The Auth middleware already limits /api/v1/pharmacies/* to
 // pharmacy staff and admins; this handler also requires the pharmacy in the
 // path to be the caller's own pharmacy.
 func stockHandler(client ports.InventoryClient, logger *slog.Logger) http.HandlerFunc {
@@ -47,6 +47,25 @@ func stockHandler(client ports.InventoryClient, logger *slog.Logger) http.Handle
 				return
 			}
 			writeProtoStatus(w, http.StatusOK, resp)
+		case r.Method == http.MethodGet:
+			// getStock (SCRUM-150): one medicine's stock at the caller's pharmacy.
+			productID := strings.TrimSpace(r.PathValue("productId"))
+			if productID == "" {
+				writeError(w, http.StatusBadRequest, "productId is required")
+				return
+			}
+			ctx, cancel := callContext(r)
+			defer cancel()
+			resp, err := client.GetStock(ctx, &inventoryv1.GetStockRequest{PharmacyId: pharmacyID, ProductId: productID})
+			if status.Code(err) == codes.NotFound || (err == nil && resp.GetStock() == nil) {
+				writeError(w, http.StatusNotFound, "this pharmacy has no stock record for that medicine")
+				return
+			}
+			if err != nil {
+				writeDownstreamError(w, logger, r, err)
+				return
+			}
+			writeProtoStatus(w, http.StatusOK, resp.GetStock())
 		case r.Method == http.MethodPut && r.PathValue("productId") != "":
 			// Only the pharmacy's own staff record stock changes.
 			if identity.Role != authv1.Role_ROLE_PHARMACY_STAFF {

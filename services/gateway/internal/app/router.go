@@ -26,6 +26,7 @@ type routes struct {
 	notifications    ports.NotificationClient
 	profile          ports.ProfileClient
 	products         ports.ProductLookup
+	productCatalog   ports.ProductCatalog
 	pharmacyRegistry ports.PharmacyRegistryClient
 	analytics        ports.AnalyticsClient
 	inventory        ports.InventoryClient
@@ -129,6 +130,12 @@ func WithProducts(client ports.ProductLookup) RouterOption {
 	return func(r *routes) { r.products = client }
 }
 
+// WithProductCatalog adds listProducts (public name search) and createProduct
+// (admins) (SCRUM-150).
+func WithProductCatalog(client ports.ProductCatalog) RouterOption {
+	return func(r *routes) { r.productCatalog = client }
+}
+
 func NewRouter(cfg Config, logger *slog.Logger, opts ...RouterOption) http.Handler {
 	if cfg.AuthRateLimit < 1 {
 		cfg.AuthRateLimit = DefaultAuthRateLimit
@@ -179,6 +186,7 @@ func NewRouter(cfg Config, logger *slog.Logger, opts ...RouterOption) http.Handl
 	}
 	if wired.inventory != nil {
 		mux.Handle("GET /api/v1/pharmacies/{pharmacyId}/stock", stockHandler(wired.inventory, logger))
+		mux.Handle("GET /api/v1/pharmacies/{pharmacyId}/stock/{productId}", stockHandler(wired.inventory, logger))
 		mux.Handle("PUT /api/v1/pharmacies/{pharmacyId}/stock/{productId}", stockHandler(wired.inventory, logger))
 	}
 	if wired.pricing != nil {
@@ -206,6 +214,10 @@ func NewRouter(cfg Config, logger *slog.Logger, opts ...RouterOption) http.Handl
 	// Public lookups by ID (SCRUM-138); httpx.Auth lets exactly these through.
 	if wired.products != nil {
 		mux.Handle("GET /api/v1/products/{productId}", productHandler(wired.products, logger))
+	}
+	if wired.productCatalog != nil {
+		mux.Handle("GET /api/v1/products", listProductsHandler(wired.productCatalog, logger))
+		mux.Handle("POST /api/v1/products", createProductHandler(wired.productCatalog, logger))
 	}
 	if wired.pharmacyRegistry != nil {
 		mux.Handle("GET /api/v1/pharmacies/{pharmacyId}", pharmacyHandler(wired.pharmacyRegistry, logger))

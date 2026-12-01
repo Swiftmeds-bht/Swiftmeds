@@ -17,9 +17,20 @@ import (
 )
 
 type fakeInventoryClient struct {
+	get  *inventoryv1.GetStockRequest
 	list *inventoryv1.ListPharmacyStockRequest
 	set  *inventoryv1.SetStockRequest
 	err  error
+}
+
+func (f *fakeInventoryClient) GetStock(_ context.Context, req *inventoryv1.GetStockRequest) (*inventoryv1.GetStockResponse, error) {
+	f.get = req
+	if f.err != nil {
+		return nil, f.err
+	}
+	return &inventoryv1.GetStockResponse{Stock: &inventoryv1.StockLevel{
+		PharmacyId: req.GetPharmacyId(), ProductId: req.GetProductId(), QuantityOnHand: 9, QuantityAvailable: 7, QuantityReserved: 2,
+	}}, nil
 }
 
 func (f *fakeInventoryClient) ListPharmacyStock(_ context.Context, req *inventoryv1.ListPharmacyStockRequest) (*inventoryv1.ListPharmacyStockResponse, error) {

@@ -130,7 +130,9 @@ all targets.
 
 Gateway API routes use `Authorization: Bearer <access-token>`. The public routes
 are `GET /api/v1/search`, `GET /api/v1/search/autocomplete`,
-`GET /api/v1/pharmacies/nearby`, `GET /api/v1/medicines/{id}/alternatives`, and
+`GET /api/v1/pharmacies/nearby`, `GET /api/v1/medicines/{id}/alternatives`,
+`GET /api/v1/products` (find medicines by name), `GET /api/v1/products/{productId}`,
+`GET /api/v1/pharmacies/{pharmacyId}`, and
 `POST /api/v1/auth/register`, `/login` and `/refresh`. The holds, watchlist and
 feedback routes validate the token through Auth; pharmacy and admin routes
 additionally require their respective roles. Missing or invalid credentials
@@ -138,6 +140,27 @@ return `401`, insufficient roles return `403`, and an unavailable Auth service
 returns `503`. The two `/api/v1/internal/...` routes called by the Cloudflare
 Workers check the `X-Worker-Secret` header (`WORKER_SHARED_SECRET` in `.env`)
 instead of a token.
+
+**Adding a medicine (admins).** A pharmacy can only stock medicines that are in
+the Catalog. An admin adds a new one with `POST /api/v1/products` (SCRUM-150);
+there is no admin page for it yet. Check first that it is not already there with
+`GET /api/v1/products?q=<name>`.
+
+```bash
+curl -X POST http://localhost:8080/api/v1/products \
+  -H "Authorization: Bearer $ADMIN_TOKEN" -H "Content-Type: application/json" \
+  -d '{"brandName":"Napa","genericName":"Paracetamol","moleculeId":"paracetamol",
+       "moleculeName":"Paracetamol","strength":"500 mg","dosageForm":"DOSAGE_FORM_TABLET",
+       "packSize":10,"manufacturer":"Beximco","requiresPrescription":false}'
+```
+
+The answer is `201` with the new `productId` (also in the `Location` header);
+the strength is stored without spaces in lower case (`500mg`). Medicines with the
+same `moleculeId` and strength are offered as substitutes for each other, so reuse
+the `moleculeId` of existing products with the same active ingredient. Set
+`"controlled": true` for narcotic or psychotropic medicines: they are kept out of
+search and substitution. A missing or invalid field answers `400` with the field
+named in the message; a non-admin token answers `403`.
 
 On Windows PowerShell, if `make` is not installed, use Docker Compose directly
 from the repository root. Pass `--env-file .env` as `make` does: Compose

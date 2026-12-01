@@ -104,3 +104,20 @@ func TestAuthFailsClosedWhenAuthIsDown(t *testing.T) {
 		t.Fatalf("status = %d, want 503", response.Code)
 	}
 }
+
+// listProducts is public; createProduct on the same path is not (SCRUM-150).
+func TestAuthLetsOnlyTheProductSearchThroughWithoutAToken(t *testing.T) {
+	handler := Auth(&fakeAuthenticator{}, http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusNoContent) }))
+
+	response := httptest.NewRecorder()
+	handler.ServeHTTP(response, httptest.NewRequest(http.MethodGet, "/api/v1/products?q=napa", nil))
+	if response.Code != http.StatusNoContent {
+		t.Fatalf("GET status = %d, want 204", response.Code)
+	}
+
+	response = httptest.NewRecorder()
+	handler.ServeHTTP(response, httptest.NewRequest(http.MethodPost, "/api/v1/products", nil))
+	if response.Code != http.StatusUnauthorized {
+		t.Fatalf("POST status = %d, want 401", response.Code)
+	}
+}

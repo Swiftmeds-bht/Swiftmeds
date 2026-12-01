@@ -17,6 +17,10 @@ func NewInventoryClient(client inventoryv1.InventoryServiceClient) *InventoryCli
 	return &InventoryClient{client: client}
 }
 
+func (c *InventoryClient) GetStock(ctx context.Context, req *inventoryv1.GetStockRequest) (*inventoryv1.GetStockResponse, error) {
+	return c.client.GetStock(ctx, req)
+}
+
 func (c *InventoryClient) ListPharmacyStock(ctx context.Context, req *inventoryv1.ListPharmacyStockRequest) (*inventoryv1.ListPharmacyStockResponse, error) {
 	return c.client.ListPharmacyStock(ctx, req)
 }
