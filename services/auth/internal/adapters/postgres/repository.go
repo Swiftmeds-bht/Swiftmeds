@@ -127,7 +127,7 @@ func (r *Repository) ChangePassword(ctx context.Context, userID, passwordHash, c
 	if err != nil {
 		return fmt.Errorf("begin password change: %w", err)
 	}
-	defer tx.Rollback(ctx)
+	defer func() { _ = tx.Rollback(ctx) }()
 	tag, err := tx.Exec(ctx, `UPDATE users SET password_hash=$1 WHERE id=$2 AND password_hash=$3`, passwordHash, userID, currentHash)
 	if err != nil {
 		return fmt.Errorf("update password: %w", err)
@@ -157,7 +157,7 @@ func (r *Repository) ConsumePasswordReset(ctx context.Context, tokenHash, passwo
 	if err != nil {
 		return fmt.Errorf("begin password reset: %w", err)
 	}
-	defer tx.Rollback(ctx)
+	defer func() { _ = tx.Rollback(ctx) }()
 	var userID string
 	err = tx.QueryRow(ctx, `UPDATE password_reset_tokens SET used_at=NOW() WHERE token_hash=$1 AND used_at IS NULL AND expires_at>NOW() RETURNING user_id`, tokenHash).Scan(&userID)
 	if errors.Is(err, pgx.ErrNoRows) {
