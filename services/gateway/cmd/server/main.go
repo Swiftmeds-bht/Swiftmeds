@@ -144,6 +144,8 @@ func run() error {
 		return fmt.Errorf("pricing client: %w", err)
 	}
 
+	catalogClient := clients.NewCatalogClient(catalogv1.NewCatalogServiceClient(catalogConn))
+
 	server := &http.Server{
 		Addr: cfg.HTTPAddress(),
 		Handler: app.NewRouter(cfg, log,
@@ -154,7 +156,8 @@ func run() error {
 				auth,
 				clients.NewGeoClient(geov1.NewGeoServiceClient(geoConn)),
 			),
-			app.WithProducts(clients.NewCatalogClient(catalogv1.NewCatalogServiceClient(catalogConn))),
+			app.WithProducts(catalogClient),
+			app.WithProductCatalog(catalogClient),
 			app.WithAnalytics(clients.NewAnalyticsClient(analyticsv1.NewAnalyticsServiceClient(analyticsConn))),
 			app.WithFreshness(freshness),
 			app.WithExpiry(expiry),

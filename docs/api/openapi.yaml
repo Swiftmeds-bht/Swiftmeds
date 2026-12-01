@@ -317,8 +317,9 @@ paths:
       description: |
         Matches brand and generic names, ignoring case, by prefix and by close spelling.
         Best match first. Pharmacy staff use it to find the product ID for a stock update.
+        Controlled medicines are never listed.
       security: []
-      x-status: planned
+      x-status: implemented
       x-grpc: swiftmed.catalog.v1.CatalogService/ResolveName
       x-roles: []
       parameters:
@@ -336,6 +337,8 @@ paths:
           schema:
             type: integer
             minimum: 1
+            maximum: 100
+            default: 20
       responses:
         "200":
           description: Matching products, best match first. The list is empty when nothing matches.
@@ -351,8 +354,12 @@ paths:
       tags: [Catalog]
       operationId: createProduct
       summary: Add a medicine to the catalogue
-      description: For administrators and seed data only.
-      x-status: planned
+      description: |
+        For administrators only, so that a pharmacy can stock a medicine that is not
+        in the seed data. The strength is stored lower case without spaces. Products
+        with the same `moleculeId` and strength are substitutes for each other.
+        A field Catalog refuses answers 400 with the field named in `error`.
+      x-status: implemented
       x-grpc: swiftmed.catalog.v1.CatalogService/CreateProduct
       x-roles: [ROLE_ADMIN]
       requestBody:
@@ -364,6 +371,11 @@ paths:
       responses:
         "201":
           description: The product was created.
+          headers:
+            Location:
+              description: "`/api/v1/products/{productId}` of the new product."
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -927,7 +939,10 @@ paths:
       tags: [Stock]
       operationId: getStock
       summary: Get the stock of one medicine at a pharmacy
-      x-status: planned
+      description: |
+        The caller must be staff (or an admin) of the pharmacy in the path. 404 when
+        the pharmacy has no stock record for the medicine.
+      x-status: implemented
       x-grpc: swiftmed.inventory.v1.InventoryService/GetStock
       x-roles: [ROLE_PHARMACY_STAFF, ROLE_ADMIN]
       parameters:
