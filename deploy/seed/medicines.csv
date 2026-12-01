@@ -49,3 +49,4 @@ product_id,brand_name,generic_name,molecule_id,molecule_name,strength,dosage_for
 10000000-0000-4000-8000-000000000048,Glycerin Suppository,Glycerin,20000000-0000-4000-8000-000000000044,Glycerin,4g,DOSAGE_FORM_OTHER,1,Generic (demo data),false,false
 10000000-0000-4000-8000-000000000049,Potassium Chloride Tablets,Potassium chloride,20000000-0000-4000-8000-000000000045,Potassium chloride,600mg,DOSAGE_FORM_TABLET,10,Generic (demo data),true,false
 10000000-0000-4000-8000-000000000050,Clopidogrel Tablets,Clopidogrel,20000000-0000-4000-8000-000000000046,Clopidogrel,75mg,DOSAGE_FORM_TABLET,10,Generic (demo data),true,false
+10000000-0000-4000-8000-000000000051,Cetirizine Film-Coated Tablets,Cetirizine,20000000-0000-4000-8000-000000000004,Cetirizine,10mg,DOSAGE_FORM_TABLET,10,Generic (demo data),false,false
