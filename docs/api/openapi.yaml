@@ -314,6 +314,57 @@ paths:
           $ref: "#/components/responses/BadRequest"
         default:
           $ref: "#/components/responses/ServerError"
+  /api/v1/auth/change-password:
+    post:
+      tags: [Auth]
+      operationId: changePassword
+      summary: Change the signed-in account password
+      description: Requires the current password. Revokes all refresh tokens for the account.
+      security:
+        - bearerAuth: []
+      x-status: planned
+      x-grpc: swiftmed.auth.v1.AuthService/ChangePassword
+      x-roles: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [currentPassword, newPassword]
+              properties:
+                currentPassword: { type: string, format: password }
+                newPassword: { type: string, format: password, minLength: 8, maxLength: 72 }
+      responses:
+        "204": { description: Password changed; refresh tokens revoked. }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { description: Current password is wrong. }
+        default: { $ref: "#/components/responses/ServerError" }
+  /api/v1/auth/password-reset:
+    post:
+      tags: [Auth]
+      operationId: resetPassword
+      summary: Set a new password using a one-time reset token
+      description: Tokens are issued through the admin-only path until Notification email delivery is available. Tokens expire after one hour and are single-use.
+      security: []
+      x-status: planned
+      x-grpc: swiftmed.auth.v1.AuthService/ResetPassword
+      x-roles: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [resetToken, newPassword]
+              properties:
+                resetToken: { type: string }
+                newPassword: { type: string, format: password, minLength: 8, maxLength: 72 }
+      responses:
+        "204": { description: Password changed; token consumed and refresh tokens revoked. }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { description: Reset token is invalid, expired, or already used. }
+        default: { $ref: "#/components/responses/ServerError" }
   /api/v1/products:
     get:
       tags: [Catalog]

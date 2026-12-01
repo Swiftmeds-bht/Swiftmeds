@@ -65,6 +65,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Search
       <div className="panel auth-card">
         <AuthForm mode="login" action={loginAction} next={next} signUp={!staff} />
       </div>
+      <p className="auth-switch"><Link href="/forgot-password">Forgot password?</Link></p>
       {staff && (
         <p className="auth-switch">
           New to SwiftMed? <Link href={PHARMACY_SIGNUP}>Register your pharmacy</Link>

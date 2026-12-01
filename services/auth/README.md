@@ -15,6 +15,9 @@ tokens. The gateway calls `ValidateToken` for authenticated requests.
 | `ValidateToken` | Verify an access token and return user ID and role |
 | `Logout` | Revoke a refresh token. Safe to call more than once |
 | `LinkPharmacy` | Make an account the staff account of the pharmacy it just registered (gateway only) |
+| `ChangePassword` | Verify the current password, set a new one, and revoke every refresh token |
+| `CreatePasswordResetToken` | Admin-only issuance of a one-time, one-hour reset token |
+| `ResetPassword` | Consume the reset token once, set a new password, and revoke refresh tokens |
 
 A pharmacy owner signs up as a patient. When they register their pharmacy, the
 gateway calls `LinkPharmacy` (SCRUM-141): the account becomes a pharmacist of
@@ -26,6 +29,18 @@ accounts already linked to another pharmacy.
 Admins are provisioned out of band and cannot self-register. Passwords must be
 8 to 72 bytes (72 is bcrypt's limit). Access tokens default to 15 minutes;
 refresh tokens default to 30 days.
+
+### Password recovery until email delivery is available
+
+The Notification service does not yet deliver password reset email. An
+administrator must authenticate to the gateway and use the admin-only
+`CreatePasswordResetToken` path for the account's user ID. Deliver the returned
+token to the account holder through an independently verified channel. The
+holder submits it with their new password to `ResetPassword`. Tokens are stored
+as hashes, expire after one hour, and can be used once; successful reset revokes
+all refresh tokens. Never expose the admin issuance path to signed-out users or
+log/share reset tokens in support tickets. Once email delivery is implemented,
+the notification flow can send the same token to the account's verified email.
 
 | Error | gRPC code |
 |---|---|

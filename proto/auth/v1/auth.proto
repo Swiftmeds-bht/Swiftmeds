@@ -21,6 +21,10 @@ service AuthService {
   // account already linked to another pharmacy; NOT_FOUND for an unknown user.
   // The next RefreshToken carries the staff role and the pharmacy_id claim.
   rpc LinkPharmacy(LinkPharmacyRequest) returns (LinkPharmacyResponse);
+  // Admins create one-time reset tokens until email delivery is available.
+  rpc CreatePasswordResetToken(CreatePasswordResetTokenRequest) returns (CreatePasswordResetTokenResponse);
+  rpc ResetPassword(ResetPasswordRequest) returns (ResetPasswordResponse);
+  rpc ChangePassword(ChangePasswordRequest) returns (ChangePasswordResponse);
 }
 
 enum Role {
@@ -94,3 +98,20 @@ message LinkPharmacyResponse {
   Role role = 2;
   string pharmacy_id = 3;
 }
+
+message CreatePasswordResetTokenRequest { string user_id = 1; }
+message CreatePasswordResetTokenResponse {
+  string reset_token = 1;
+  google.protobuf.Timestamp expires_at = 2;
+}
+message ResetPasswordRequest {
+  string reset_token = 1;
+  string new_password = 2;
+}
+message ResetPasswordResponse {}
+message ChangePasswordRequest {
+  string user_id = 1;
+  string current_password = 2;
+  string new_password = 3;
+}
+message ChangePasswordResponse {}

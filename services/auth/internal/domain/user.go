@@ -36,7 +36,8 @@ var (
 	// ErrAlreadyLinked: the account already belongs to another pharmacy.
 	ErrAlreadyLinked = errors.New("account is already linked to another pharmacy")
 	// ErrAdminLink: admin accounts are never linked to a pharmacy this way.
-	ErrAdminLink = errors.New("admin accounts cannot be linked to a pharmacy")
+	ErrAdminLink  = errors.New("admin accounts cannot be linked to a pharmacy")
+	ErrResetToken = errors.New("password reset token is invalid, expired or used")
 )
 
 type User struct {
