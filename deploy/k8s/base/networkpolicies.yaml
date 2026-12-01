@@ -7,10 +7,12 @@
 #   any pod here   -> Traefik :50051 (service-to-service gRPC)
 #   Traefik        -> the services, the gateway and the web apps
 #   web apps       -> gateway (they call it directly, server side)
+#   sweeper jobs   -> gateway :8080 (in-cluster expiry sweep and freshness decay)
 #   *-client pods  -> Postgres :5432 / RabbitMQ :5672
 #
 # Pods that use Postgres or RabbitMQ carry the labels
-# swiftmed/postgres-client: "true" / swiftmed/rabbitmq-client: "true".
+# swiftmed/postgres-client: "true" / swiftmed/rabbitmq-client: "true"; pods that
+# call the gateway's internal routes directly carry swiftmed/gateway-client: "true".
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -75,6 +77,24 @@ spec:
         - podSelector:
             matchExpressions:
               - {key: app.kubernetes.io/name, operator: In, values: [web]}
+      ports:
+        - {port: 8080}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: gateway-from-sweepers
+spec:
+  # The in-cluster sweepers (sweepers.yaml, SCRUM-151) call the gateway Service
+  # directly, not through the public tunnel. The routes they call still need
+  # the worker secret.
+  podSelector:
+    matchLabels: {app.kubernetes.io/name: gateway}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels: {swiftmed/gateway-client: "true"}
       ports:
         - {port: 8080}
 ---

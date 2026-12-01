@@ -34,15 +34,19 @@ describe("Reservation rejected or expired", () => {
     cy.location("pathname").as("holdPage");
     cy.stockLevel().its("available").should("eq", 8);
 
-    // Before the time runs out the sweep leaves the hold alone.
+    // Before the time runs out the sweep leaves the hold alone. It also expires
+    // any older holds earlier specs left past their time, so the stock taken
+    // next changes only because of this hold.
     cy.runExpirySweep().its("status").should("eq", 200);
     cy.reload();
     cy.holdStatus("Ready to collect");
 
-    cy.wait((holdSeconds + 2) * 1000);
-    // The sweep expires every hold past its time, including holds earlier
-    // specs left active, so compare the stock before and after this sweep.
+    // Taken while the hold is still active: the stack's own sweeper
+    // (hold-expiry-sweeper, SCRUM-151) may expire it during the wait, before
+    // this spec's sweep below, and either way the comparison stays the same.
     cy.stockLevel().then((before) => {
+      cy.wait((holdSeconds + 2) * 1000);
+      // Harmless if the stack's sweeper already expired it (sweeps are idempotent).
       cy.runExpirySweep().its("status").should("eq", 200);
       cy.reload();
       cy.holdStatus("Expired");

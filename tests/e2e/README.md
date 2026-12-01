@@ -34,7 +34,10 @@ sweep is given, so the test must really wait for a hold to run out.
 second holds. Against a stack started with `make up` (2-hour holds) the expiry
 test is skipped and the others run. The test runs the sweep itself through the
 gateway (`POST /api/v1/internal/expiry/sweep` with `WORKER_SHARED_SECRET`), as
-the Cloudflare Worker would.
+the Cloudflare Worker would. The stack's own `hold-expiry-sweeper` (SCRUM-151)
+may expire the hold first during the wait; the test takes its stock snapshot
+while the hold is still active, so it passes either way.
+`scripts/expiry-smoke-test.sh` is the check that the sweeper alone expires it.
 
 ### Why Cypress talks to localhost
 
