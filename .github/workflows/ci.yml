@@ -50,6 +50,9 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
+      - name: Check for tracked build artifacts
+        run: bash ./scripts/check-no-build-artifacts.sh
+
       - name: Set up Go
         uses: actions/setup-go@v5
         with:

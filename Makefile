@@ -8,10 +8,13 @@ UP_TIMEOUT  ?= 900
 # Every Go module listed in go.work
 GO_MODULES   = $(shell go list -m -f '{{.Dir}}')
 
-.PHONY: help proto proto-check openapi-lint up down seed smoke expiry-smoke e2e test lint coverage mutation
+.PHONY: help repo-check proto proto-check openapi-lint up down seed smoke expiry-smoke e2e test lint coverage mutation
 
 help: ## List available targets
 	@awk 'BEGIN {FS = ":.*## "} /^[a-zA-Z_-]+:.*## / {printf "  \033[36m%-8s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
+
+repo-check: ## Fail if generated build artifacts are tracked
+	@bash ./scripts/check-no-build-artifacts.sh
 
 proto: ## Generate Go code from proto/**/*.proto into proto/gen/go
 	@./scripts/gen-proto.sh
