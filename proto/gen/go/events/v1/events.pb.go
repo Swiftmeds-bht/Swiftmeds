@@ -459,6 +459,77 @@ func (x *HoldConfirmed) GetExpiresAt() *timestamppb.Timestamp {
 	return nil
 }
 
+// Routing key: hold.collected
+// Producer: holds. Consumer: analytics.
+// Published after inventory is committed and the hold becomes COLLECTED.
+type HoldCollected struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Metadata      *EventMetadata         `protobuf:"bytes,1,opt,name=metadata,proto3" json:"metadata,omitempty"`
+	HoldId        string                 `protobuf:"bytes,2,opt,name=hold_id,json=holdId,proto3" json:"hold_id,omitempty"`
+	PharmacyId    string                 `protobuf:"bytes,3,opt,name=pharmacy_id,json=pharmacyId,proto3" json:"pharmacy_id,omitempty"`
+	ProductId     string                 `protobuf:"bytes,4,opt,name=product_id,json=productId,proto3" json:"product_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *HoldCollected) Reset() {
+	*x = HoldCollected{}
+	mi := &file_events_v1_events_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *HoldCollected) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*HoldCollected) ProtoMessage() {}
+
+func (x *HoldCollected) ProtoReflect() protoreflect.Message {
+	mi := &file_events_v1_events_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use HoldCollected.ProtoReflect.Descriptor instead.
+func (*HoldCollected) Descriptor() ([]byte, []int) {
+	return file_events_v1_events_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *HoldCollected) GetMetadata() *EventMetadata {
+	if x != nil {
+		return x.Metadata
+	}
+	return nil
+}
+
+func (x *HoldCollected) GetHoldId() string {
+	if x != nil {
+		return x.HoldId
+	}
+	return ""
+}
+
+func (x *HoldCollected) GetPharmacyId() string {
+	if x != nil {
+		return x.PharmacyId
+	}
+	return ""
+}
+
+func (x *HoldCollected) GetProductId() string {
+	if x != nil {
+		return x.ProductId
+	}
+	return ""
+}
+
 // Routing key: hold.expired
 // Producer: holds. Consumers: notification, analytics.
 type HoldExpired struct {
@@ -474,7 +545,7 @@ type HoldExpired struct {
 
 func (x *HoldExpired) Reset() {
 	*x = HoldExpired{}
-	mi := &file_events_v1_events_proto_msgTypes[5]
+	mi := &file_events_v1_events_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -486,7 +557,7 @@ func (x *HoldExpired) String() string {
 func (*HoldExpired) ProtoMessage() {}
 
 func (x *HoldExpired) ProtoReflect() protoreflect.Message {
-	mi := &file_events_v1_events_proto_msgTypes[5]
+	mi := &file_events_v1_events_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -499,7 +570,7 @@ func (x *HoldExpired) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use HoldExpired.ProtoReflect.Descriptor instead.
 func (*HoldExpired) Descriptor() ([]byte, []int) {
-	return file_events_v1_events_proto_rawDescGZIP(), []int{5}
+	return file_events_v1_events_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *HoldExpired) GetMetadata() *EventMetadata {
@@ -538,7 +609,9 @@ func (x *HoldExpired) GetProductId() string {
 }
 
 // Routing key: hold.rejected
-// Producer: holds. Consumers: notification, analytics.
+// Producer: holds. Consumers: notification.
+// Analytics counts stock rejections from stock.unavailable instead; the other
+// reasons (reservation timed out, request not sent) are system faults, not demand.
 type HoldRejected struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Metadata      *EventMetadata         `protobuf:"bytes,1,opt,name=metadata,proto3" json:"metadata,omitempty"`
@@ -553,7 +626,7 @@ type HoldRejected struct {
 
 func (x *HoldRejected) Reset() {
 	*x = HoldRejected{}
-	mi := &file_events_v1_events_proto_msgTypes[6]
+	mi := &file_events_v1_events_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -565,7 +638,7 @@ func (x *HoldRejected) String() string {
 func (*HoldRejected) ProtoMessage() {}
 
 func (x *HoldRejected) ProtoReflect() protoreflect.Message {
-	mi := &file_events_v1_events_proto_msgTypes[6]
+	mi := &file_events_v1_events_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -578,7 +651,7 @@ func (x *HoldRejected) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use HoldRejected.ProtoReflect.Descriptor instead.
 func (*HoldRejected) Descriptor() ([]byte, []int) {
-	return file_events_v1_events_proto_rawDescGZIP(), []int{6}
+	return file_events_v1_events_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *HoldRejected) GetMetadata() *EventMetadata {
@@ -638,7 +711,7 @@ type StockIncreased struct {
 
 func (x *StockIncreased) Reset() {
 	*x = StockIncreased{}
-	mi := &file_events_v1_events_proto_msgTypes[7]
+	mi := &file_events_v1_events_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -650,7 +723,7 @@ func (x *StockIncreased) String() string {
 func (*StockIncreased) ProtoMessage() {}
 
 func (x *StockIncreased) ProtoReflect() protoreflect.Message {
-	mi := &file_events_v1_events_proto_msgTypes[7]
+	mi := &file_events_v1_events_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -663,7 +736,7 @@ func (x *StockIncreased) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StockIncreased.ProtoReflect.Descriptor instead.
 func (*StockIncreased) Descriptor() ([]byte, []int) {
-	return file_events_v1_events_proto_rawDescGZIP(), []int{7}
+	return file_events_v1_events_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *StockIncreased) GetMetadata() *EventMetadata {
@@ -718,7 +791,7 @@ type WatchlistAlert struct {
 
 func (x *WatchlistAlert) Reset() {
 	*x = WatchlistAlert{}
-	mi := &file_events_v1_events_proto_msgTypes[8]
+	mi := &file_events_v1_events_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -730,7 +803,7 @@ func (x *WatchlistAlert) String() string {
 func (*WatchlistAlert) ProtoMessage() {}
 
 func (x *WatchlistAlert) ProtoReflect() protoreflect.Message {
-	mi := &file_events_v1_events_proto_msgTypes[8]
+	mi := &file_events_v1_events_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -743,7 +816,7 @@ func (x *WatchlistAlert) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WatchlistAlert.ProtoReflect.Descriptor instead.
 func (*WatchlistAlert) Descriptor() ([]byte, []int) {
-	return file_events_v1_events_proto_rawDescGZIP(), []int{8}
+	return file_events_v1_events_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *WatchlistAlert) GetMetadata() *EventMetadata {
@@ -813,7 +886,7 @@ type FeedbackSubmitted struct {
 
 func (x *FeedbackSubmitted) Reset() {
 	*x = FeedbackSubmitted{}
-	mi := &file_events_v1_events_proto_msgTypes[9]
+	mi := &file_events_v1_events_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -825,7 +898,7 @@ func (x *FeedbackSubmitted) String() string {
 func (*FeedbackSubmitted) ProtoMessage() {}
 
 func (x *FeedbackSubmitted) ProtoReflect() protoreflect.Message {
-	mi := &file_events_v1_events_proto_msgTypes[9]
+	mi := &file_events_v1_events_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -838,7 +911,7 @@ func (x *FeedbackSubmitted) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FeedbackSubmitted.ProtoReflect.Descriptor instead.
 func (*FeedbackSubmitted) Descriptor() ([]byte, []int) {
-	return file_events_v1_events_proto_rawDescGZIP(), []int{9}
+	return file_events_v1_events_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *FeedbackSubmitted) GetMetadata() *EventMetadata {
@@ -908,7 +981,7 @@ type SearchRecorded struct {
 
 func (x *SearchRecorded) Reset() {
 	*x = SearchRecorded{}
-	mi := &file_events_v1_events_proto_msgTypes[10]
+	mi := &file_events_v1_events_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -920,7 +993,7 @@ func (x *SearchRecorded) String() string {
 func (*SearchRecorded) ProtoMessage() {}
 
 func (x *SearchRecorded) ProtoReflect() protoreflect.Message {
-	mi := &file_events_v1_events_proto_msgTypes[10]
+	mi := &file_events_v1_events_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -933,7 +1006,7 @@ func (x *SearchRecorded) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SearchRecorded.ProtoReflect.Descriptor instead.
 func (*SearchRecorded) Descriptor() ([]byte, []int) {
-	return file_events_v1_events_proto_rawDescGZIP(), []int{10}
+	return file_events_v1_events_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *SearchRecorded) GetMetadata() *EventMetadata {
@@ -1029,7 +1102,14 @@ const file_events_v1_events_proto_rawDesc = "" +
 	"\vpickup_code\x18\a \x01(\tR\n" +
 	"pickupCode\x129\n" +
 	"\n" +
-	"expires_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\"\xbe\x01\n" +
+	"expires_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\"\xa7\x01\n" +
+	"\rHoldCollected\x12=\n" +
+	"\bmetadata\x18\x01 \x01(\v2!.swiftmed.events.v1.EventMetadataR\bmetadata\x12\x17\n" +
+	"\ahold_id\x18\x02 \x01(\tR\x06holdId\x12\x1f\n" +
+	"\vpharmacy_id\x18\x03 \x01(\tR\n" +
+	"pharmacyId\x12\x1d\n" +
+	"\n" +
+	"product_id\x18\x04 \x01(\tR\tproductId\"\xbe\x01\n" +
 	"\vHoldExpired\x12=\n" +
 	"\bmetadata\x18\x01 \x01(\v2!.swiftmed.events.v1.EventMetadataR\bmetadata\x12\x17\n" +
 	"\ahold_id\x18\x02 \x01(\tR\x06holdId\x12\x17\n" +
@@ -1098,40 +1178,42 @@ func file_events_v1_events_proto_rawDescGZIP() []byte {
 	return file_events_v1_events_proto_rawDescData
 }
 
-var file_events_v1_events_proto_msgTypes = make([]protoimpl.MessageInfo, 11)
+var file_events_v1_events_proto_msgTypes = make([]protoimpl.MessageInfo, 12)
 var file_events_v1_events_proto_goTypes = []any{
 	(*EventMetadata)(nil),         // 0: swiftmed.events.v1.EventMetadata
 	(*HoldRequested)(nil),         // 1: swiftmed.events.v1.HoldRequested
 	(*StockReserved)(nil),         // 2: swiftmed.events.v1.StockReserved
 	(*StockUnavailable)(nil),      // 3: swiftmed.events.v1.StockUnavailable
 	(*HoldConfirmed)(nil),         // 4: swiftmed.events.v1.HoldConfirmed
-	(*HoldExpired)(nil),           // 5: swiftmed.events.v1.HoldExpired
-	(*HoldRejected)(nil),          // 6: swiftmed.events.v1.HoldRejected
-	(*StockIncreased)(nil),        // 7: swiftmed.events.v1.StockIncreased
-	(*WatchlistAlert)(nil),        // 8: swiftmed.events.v1.WatchlistAlert
-	(*FeedbackSubmitted)(nil),     // 9: swiftmed.events.v1.FeedbackSubmitted
-	(*SearchRecorded)(nil),        // 10: swiftmed.events.v1.SearchRecorded
-	(*timestamppb.Timestamp)(nil), // 11: google.protobuf.Timestamp
+	(*HoldCollected)(nil),         // 5: swiftmed.events.v1.HoldCollected
+	(*HoldExpired)(nil),           // 6: swiftmed.events.v1.HoldExpired
+	(*HoldRejected)(nil),          // 7: swiftmed.events.v1.HoldRejected
+	(*StockIncreased)(nil),        // 8: swiftmed.events.v1.StockIncreased
+	(*WatchlistAlert)(nil),        // 9: swiftmed.events.v1.WatchlistAlert
+	(*FeedbackSubmitted)(nil),     // 10: swiftmed.events.v1.FeedbackSubmitted
+	(*SearchRecorded)(nil),        // 11: swiftmed.events.v1.SearchRecorded
+	(*timestamppb.Timestamp)(nil), // 12: google.protobuf.Timestamp
 }
 var file_events_v1_events_proto_depIdxs = []int32{
-	11, // 0: swiftmed.events.v1.EventMetadata.occurred_at:type_name -> google.protobuf.Timestamp
+	12, // 0: swiftmed.events.v1.EventMetadata.occurred_at:type_name -> google.protobuf.Timestamp
 	0,  // 1: swiftmed.events.v1.HoldRequested.metadata:type_name -> swiftmed.events.v1.EventMetadata
-	11, // 2: swiftmed.events.v1.HoldRequested.expires_at:type_name -> google.protobuf.Timestamp
+	12, // 2: swiftmed.events.v1.HoldRequested.expires_at:type_name -> google.protobuf.Timestamp
 	0,  // 3: swiftmed.events.v1.StockReserved.metadata:type_name -> swiftmed.events.v1.EventMetadata
 	0,  // 4: swiftmed.events.v1.StockUnavailable.metadata:type_name -> swiftmed.events.v1.EventMetadata
 	0,  // 5: swiftmed.events.v1.HoldConfirmed.metadata:type_name -> swiftmed.events.v1.EventMetadata
-	11, // 6: swiftmed.events.v1.HoldConfirmed.expires_at:type_name -> google.protobuf.Timestamp
-	0,  // 7: swiftmed.events.v1.HoldExpired.metadata:type_name -> swiftmed.events.v1.EventMetadata
-	0,  // 8: swiftmed.events.v1.HoldRejected.metadata:type_name -> swiftmed.events.v1.EventMetadata
-	0,  // 9: swiftmed.events.v1.StockIncreased.metadata:type_name -> swiftmed.events.v1.EventMetadata
-	0,  // 10: swiftmed.events.v1.WatchlistAlert.metadata:type_name -> swiftmed.events.v1.EventMetadata
-	0,  // 11: swiftmed.events.v1.FeedbackSubmitted.metadata:type_name -> swiftmed.events.v1.EventMetadata
-	0,  // 12: swiftmed.events.v1.SearchRecorded.metadata:type_name -> swiftmed.events.v1.EventMetadata
-	13, // [13:13] is the sub-list for method output_type
-	13, // [13:13] is the sub-list for method input_type
-	13, // [13:13] is the sub-list for extension type_name
-	13, // [13:13] is the sub-list for extension extendee
-	0,  // [0:13] is the sub-list for field type_name
+	12, // 6: swiftmed.events.v1.HoldConfirmed.expires_at:type_name -> google.protobuf.Timestamp
+	0,  // 7: swiftmed.events.v1.HoldCollected.metadata:type_name -> swiftmed.events.v1.EventMetadata
+	0,  // 8: swiftmed.events.v1.HoldExpired.metadata:type_name -> swiftmed.events.v1.EventMetadata
+	0,  // 9: swiftmed.events.v1.HoldRejected.metadata:type_name -> swiftmed.events.v1.EventMetadata
+	0,  // 10: swiftmed.events.v1.StockIncreased.metadata:type_name -> swiftmed.events.v1.EventMetadata
+	0,  // 11: swiftmed.events.v1.WatchlistAlert.metadata:type_name -> swiftmed.events.v1.EventMetadata
+	0,  // 12: swiftmed.events.v1.FeedbackSubmitted.metadata:type_name -> swiftmed.events.v1.EventMetadata
+	0,  // 13: swiftmed.events.v1.SearchRecorded.metadata:type_name -> swiftmed.events.v1.EventMetadata
+	14, // [14:14] is the sub-list for method output_type
+	14, // [14:14] is the sub-list for method input_type
+	14, // [14:14] is the sub-list for extension type_name
+	14, // [14:14] is the sub-list for extension extendee
+	0,  // [0:14] is the sub-list for field type_name
 }
 
 func init() { file_events_v1_events_proto_init() }
@@ -1145,7 +1227,7 @@ func file_events_v1_events_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_events_v1_events_proto_rawDesc), len(file_events_v1_events_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   11,
+			NumMessages:   12,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

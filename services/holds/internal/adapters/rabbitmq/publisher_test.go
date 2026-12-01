@@ -140,6 +140,43 @@ func TestHoldExpiredAndRejectedPublishTheLifecycleEvents(t *testing.T) {
 	}
 }
 
+func TestHoldCollectedCarriesThePharmacyAndProduct(t *testing.T) {
+	fake := &fakePublisher{}
+	p, _ := NewPublisher(fake)
+	collected, err := activeHold(t).Collect(t0.Add(30*time.Minute), "ph-1", "ABC234")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if err := p.HoldCollected(context.Background(), collected); err != nil {
+		t.Fatal(err)
+	}
+
+	if len(fake.sent) != 1 || fake.sent[0].key != RoutingKeyHoldCollected {
+		t.Fatalf("published events = %+v, want one hold.collected", fake.sent)
+	}
+	got := fake.sent[0].event.(*eventsv1.HoldCollected)
+	if got.GetHoldId() != "h-1" || got.GetPharmacyId() != "ph-1" || got.GetProductId() != "med-1" {
+		t.Errorf("event = %v, want the hold's IDs", got)
+	}
+	if got.GetMetadata().GetEventId() != EventID(RoutingKeyHoldCollected, "h-1") ||
+		!got.GetMetadata().GetOccurredAt().AsTime().Equal(collected.StatusChangedAt) {
+		t.Errorf("metadata = %v, want a deterministic ID and the collection time", got.GetMetadata())
+	}
+}
+
+func TestHoldCollectedRefusesAHoldThatIsNotCollected(t *testing.T) {
+	fake := &fakePublisher{}
+	p, _ := NewPublisher(fake)
+
+	if err := p.HoldCollected(context.Background(), activeHold(t)); err == nil {
+		t.Fatal("an ACTIVE hold was published as collected")
+	}
+	if len(fake.sent) != 0 {
+		t.Errorf("published events = %+v, want none", fake.sent)
+	}
+}
+
 // Sending hold.confirmed a second time must produce exactly the same message,
 // so that a listener sees the same event ID and ignores it.
 func TestSendingHoldConfirmedAgainGivesIdenticalBytes(t *testing.T) {

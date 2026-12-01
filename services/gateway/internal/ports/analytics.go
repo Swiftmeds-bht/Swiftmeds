@@ -8,4 +8,5 @@ import (
 
 type AnalyticsClient interface {
 	GetUnmetDemand(context.Context, *analyticsv1.GetUnmetDemandRequest) (*analyticsv1.GetUnmetDemandResponse, error)
+	GetPharmacyStats(context.Context, *analyticsv1.GetPharmacyStatsRequest) (*analyticsv1.GetPharmacyStatsResponse, error)
 }

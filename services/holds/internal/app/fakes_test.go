@@ -66,12 +66,19 @@ func (f *fakeInventory) count(op string) int {
 type fakeEvents struct {
 	requested    []domain.Hold
 	confirmed    []domain.Hold
+	collected    []domain.Hold
 	expired      []domain.Hold
 	rejected     []domain.Hold
 	errRequested error
 	errConfirmed error
+	errCollected error
 	errExpired   error
 	errRejected  error
+}
+
+func (f *fakeEvents) HoldCollected(_ context.Context, h domain.Hold) error {
+	f.collected = append(f.collected, h)
+	return f.errCollected
 }
 
 func (f *fakeEvents) HoldRequested(_ context.Context, h domain.Hold) error {

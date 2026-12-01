@@ -1,5 +1,6 @@
 // Package rabbitmq holds Holds' RabbitMQ adapters: the publisher for
-// hold.requested and hold.confirmed, and the consumer for stock.reserved and
+// hold.requested, hold.confirmed, hold.collected, hold.expired and
+// hold.rejected, and the consumer for stock.reserved and
 // stock.unavailable (the reservation saga).
 package rabbitmq
 
@@ -22,6 +23,7 @@ import (
 const (
 	RoutingKeyHoldRequested    = "hold.requested"
 	RoutingKeyHoldConfirmed    = "hold.confirmed"
+	RoutingKeyHoldCollected    = "hold.collected"
 	RoutingKeyHoldExpired      = "hold.expired"
 	RoutingKeyHoldRejected     = "hold.rejected"
 	RoutingKeyStockReserved    = "stock.reserved"
@@ -75,6 +77,17 @@ func (p *Publisher) HoldConfirmed(ctx context.Context, h domain.Hold) error {
 		Quantity:   int32(h.Quantity),
 		PickupCode: h.PickupCode,
 		ExpiresAt:  timestamppb.New(h.ExpiresAt),
+	})
+}
+
+// HoldCollected tells Analytics the medicine was handed over.
+func (p *Publisher) HoldCollected(ctx context.Context, h domain.Hold) error {
+	if h.Status != domain.Collected {
+		return fmt.Errorf("hold %s is %s, only a COLLECTED hold can be published", h.ID, h.Status)
+	}
+	return p.publisher.Publish(ctx, RoutingKeyHoldCollected, &eventsv1.HoldCollected{
+		Metadata: metadata(RoutingKeyHoldCollected, h.ID, h.StatusChangedAt),
+		HoldId:   h.ID, PharmacyId: h.PharmacyID, ProductId: h.ProductID,
 	})
 }
 

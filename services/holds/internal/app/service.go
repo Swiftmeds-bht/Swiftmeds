@@ -6,6 +6,7 @@ import (
 	"crypto/rand"
 	"errors"
 	"fmt"
+	"log/slog"
 	"time"
 
 	"github.com/Swiftmeds-bht/Swiftmeds/services/holds/internal/domain"
@@ -290,7 +291,17 @@ func (s *Service) CollectHold(ctx context.Context, id, pharmacyID, pickupCode st
 			return domain.Hold{}, fmt.Errorf("record wrong pickup code: %w", recordErr)
 		}
 	}
-	return collected, err
+	if err != nil {
+		return collected, err
+	}
+	// hold.collected only feeds Analytics' counts. The medicine has already been
+	// handed over and the hold cannot be collected again, so a failed publish is
+	// logged and not reported to the pharmacy as a failed collection.
+	if pubErr := s.events.HoldCollected(ctx, collected); pubErr != nil {
+		slog.WarnContext(ctx, "could not publish hold.collected; analytics will undercount collections",
+			slog.String("hold_id", collected.ID), slog.Any("error", pubErr))
+	}
+	return collected, nil
 }
 
 // ExpireHold is called by Expiry once expires_at has passed. It does nothing

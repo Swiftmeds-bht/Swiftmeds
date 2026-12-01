@@ -88,6 +88,10 @@ The events Holds sends carry an `event_id` made from the event kind and the hold
 comes from the hold, not from the clock. Sending `hold.confirmed` twice therefore sends the same
 message twice, and the listener drops the second one.
 
+`CollectHold` publishes `hold.collected` (for Analytics) after the hold is stored as `COLLECTED`. That
+event only feeds statistics, so if it cannot be sent the collection still succeeds and the failure is
+logged; Analytics then counts one collection too few.
+
 If `hold.requested` cannot be published, `CreateHold` rejects the hold at once and returns `UNAVAILABLE`.
 Otherwise Inventory would never hear of it, and it would sit `PENDING` for ever and use up the
 patient's limit.
@@ -137,7 +141,7 @@ internal/ports/              HoldRepository, Inventory and Events interfaces
 internal/app/                the use cases: create, get, list, reserve, reject, cancel, collect, expire; saga.go: HandleStockReserved and HandleStockUnavailable; sweep.go: SweepStaleHolds
 internal/adapters/grpc/      gRPC handler: proto <-> app, errors -> status codes
 internal/adapters/clients/   Inventory gRPC client (GetStock, ReleaseReservation, CommitReservation)
-internal/adapters/rabbitmq/  publisher for hold.requested and hold.confirmed; consumer for stock.reserved and stock.unavailable
+internal/adapters/rabbitmq/  publisher for hold.requested, hold.confirmed, hold.collected, hold.expired and hold.rejected; consumer for stock.reserved and stock.unavailable
 internal/adapters/postgres/  HoldRepository on holds_db
 internal/adapters/memory/    in-memory HoldRepository (tests)
 internal/adapters/repotest/  contract tests every HoldRepository must pass

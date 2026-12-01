@@ -69,6 +69,16 @@ message HoldConfirmed {
   google.protobuf.Timestamp expires_at = 8;
 }
 
+// Routing key: hold.collected
+// Producer: holds. Consumer: analytics.
+// Published after inventory is committed and the hold becomes COLLECTED.
+message HoldCollected {
+  EventMetadata metadata = 1;
+  string hold_id = 2;
+  string pharmacy_id = 3;
+  string product_id = 4;
+}
+
 // Routing key: hold.expired
 // Producer: holds. Consumers: notification, analytics.
 message HoldExpired {
@@ -80,7 +90,9 @@ message HoldExpired {
 }
 
 // Routing key: hold.rejected
-// Producer: holds. Consumers: notification, analytics.
+// Producer: holds. Consumers: notification.
+// Analytics counts stock rejections from stock.unavailable instead; the other
+// reasons (reservation timed out, request not sent) are system faults, not demand.
 message HoldRejected {
   EventMetadata metadata = 1;
   string hold_id = 2;

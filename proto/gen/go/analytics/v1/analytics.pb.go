@@ -302,15 +302,28 @@ func (x *GetPharmacyStatsRequest) GetRange() *TimeRange {
 	return nil
 }
 
+// Every count is of events that happened inside the range (from inclusive, to exclusive).
 type GetPharmacyStatsResponse struct {
-	state                protoimpl.MessageState `protogen:"open.v1"`
-	HoldsRequested       int32                  `protobuf:"varint,1,opt,name=holds_requested,json=holdsRequested,proto3" json:"holds_requested,omitempty"`
-	HoldsConfirmed       int32                  `protobuf:"varint,2,opt,name=holds_confirmed,json=holdsConfirmed,proto3" json:"holds_confirmed,omitempty"`
-	HoldsUnavailable     int32                  `protobuf:"varint,3,opt,name=holds_unavailable,json=holdsUnavailable,proto3" json:"holds_unavailable,omitempty"`
-	FeedbackCount        int32                  `protobuf:"varint,4,opt,name=feedback_count,json=feedbackCount,proto3" json:"feedback_count,omitempty"`
-	FeedbackInStockCount int32                  `protobuf:"varint,5,opt,name=feedback_in_stock_count,json=feedbackInStockCount,proto3" json:"feedback_in_stock_count,omitempty"`
-	unknownFields        protoimpl.UnknownFields
-	sizeCache            protoimpl.SizeCache
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// hold.requested events.
+	HoldsRequested int32 `protobuf:"varint,1,opt,name=holds_requested,json=holdsRequested,proto3" json:"holds_requested,omitempty"`
+	// hold.confirmed events: stock was reserved and a pickup code issued.
+	HoldsConfirmed int32 `protobuf:"varint,2,opt,name=holds_confirmed,json=holdsConfirmed,proto3" json:"holds_confirmed,omitempty"`
+	// stock.unavailable events: the pharmacy did not have the stock.
+	HoldsUnavailable int32 `protobuf:"varint,3,opt,name=holds_unavailable,json=holdsUnavailable,proto3" json:"holds_unavailable,omitempty"`
+	// feedback.submitted events.
+	FeedbackCount int32 `protobuf:"varint,4,opt,name=feedback_count,json=feedbackCount,proto3" json:"feedback_count,omitempty"`
+	// feedback.submitted events where the patient said the medicine was in stock.
+	FeedbackInStockCount int32 `protobuf:"varint,5,opt,name=feedback_in_stock_count,json=feedbackInStockCount,proto3" json:"feedback_in_stock_count,omitempty"`
+	// hold.collected events.
+	HoldsCollected int32 `protobuf:"varint,6,opt,name=holds_collected,json=holdsCollected,proto3" json:"holds_collected,omitempty"`
+	// hold.expired events.
+	HoldsExpired int32 `protobuf:"varint,7,opt,name=holds_expired,json=holdsExpired,proto3" json:"holds_expired,omitempty"`
+	// Mean of the ratings given (1 to 5); feedback without a rating is left out.
+	// Zero when there are no ratings.
+	AverageRating float64 `protobuf:"fixed64,8,opt,name=average_rating,json=averageRating,proto3" json:"average_rating,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *GetPharmacyStatsResponse) Reset() {
@@ -378,6 +391,27 @@ func (x *GetPharmacyStatsResponse) GetFeedbackInStockCount() int32 {
 	return 0
 }
 
+func (x *GetPharmacyStatsResponse) GetHoldsCollected() int32 {
+	if x != nil {
+		return x.HoldsCollected
+	}
+	return 0
+}
+
+func (x *GetPharmacyStatsResponse) GetHoldsExpired() int32 {
+	if x != nil {
+		return x.HoldsExpired
+	}
+	return 0
+}
+
+func (x *GetPharmacyStatsResponse) GetAverageRating() float64 {
+	if x != nil {
+		return x.AverageRating
+	}
+	return 0
+}
+
 var File_analytics_v1_analytics_proto protoreflect.FileDescriptor
 
 const file_analytics_v1_analytics_proto_rawDesc = "" +
@@ -402,13 +436,16 @@ const file_analytics_v1_analytics_proto_rawDesc = "" +
 	"\x17GetPharmacyStatsRequest\x12\x1f\n" +
 	"\vpharmacy_id\x18\x01 \x01(\tR\n" +
 	"pharmacyId\x126\n" +
-	"\x05range\x18\x02 \x01(\v2 .swiftmed.analytics.v1.TimeRangeR\x05range\"\xf7\x01\n" +
+	"\x05range\x18\x02 \x01(\v2 .swiftmed.analytics.v1.TimeRangeR\x05range\"\xec\x02\n" +
 	"\x18GetPharmacyStatsResponse\x12'\n" +
 	"\x0fholds_requested\x18\x01 \x01(\x05R\x0eholdsRequested\x12'\n" +
 	"\x0fholds_confirmed\x18\x02 \x01(\x05R\x0eholdsConfirmed\x12+\n" +
 	"\x11holds_unavailable\x18\x03 \x01(\x05R\x10holdsUnavailable\x12%\n" +
 	"\x0efeedback_count\x18\x04 \x01(\x05R\rfeedbackCount\x125\n" +
-	"\x17feedback_in_stock_count\x18\x05 \x01(\x05R\x14feedbackInStockCount2\xf6\x01\n" +
+	"\x17feedback_in_stock_count\x18\x05 \x01(\x05R\x14feedbackInStockCount\x12'\n" +
+	"\x0fholds_collected\x18\x06 \x01(\x05R\x0eholdsCollected\x12#\n" +
+	"\rholds_expired\x18\a \x01(\x05R\fholdsExpired\x12%\n" +
+	"\x0eaverage_rating\x18\b \x01(\x01R\raverageRating2\xf6\x01\n" +
 	"\x10AnalyticsService\x12m\n" +
 	"\x0eGetUnmetDemand\x12,.swiftmed.analytics.v1.GetUnmetDemandRequest\x1a-.swiftmed.analytics.v1.GetUnmetDemandResponse\x12s\n" +
 	"\x10GetPharmacyStats\x12..swiftmed.analytics.v1.GetPharmacyStatsRequest\x1a/.swiftmed.analytics.v1.GetPharmacyStatsResponseBJZHgithub.com/Swiftmeds-bht/Swiftmeds/proto/gen/go/analytics/v1;analyticsv1b\x06proto3"

@@ -218,6 +218,10 @@ func NewRouter(cfg Config, logger *slog.Logger, opts ...RouterOption) http.Handl
 			"GET /api/v1/pharmacies/me/analytics/unmet-demand",
 			unmetDemandHandler(wired.analytics, wired.pharmacyRegistry, logger))
 	}
+	if wired.analytics != nil {
+		mux.Handle("GET /api/v1/pharmacies/{pharmacyId}/stats", pharmacyStatsHandler(wired.analytics, logger))
+		mux.Handle("GET /api/v1/analytics/unmet-demand", adminUnmetDemandHandler(wired.analytics, logger))
+	}
 
 	// The first middleware is the outermost. Recover sits inside Logging so a
 	// panic is logged as a 500 request, and outside CORS and the handlers.
