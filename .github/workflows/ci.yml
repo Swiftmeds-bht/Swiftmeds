@@ -59,10 +59,23 @@ jobs:
 
       - name: Install protobuf compiler and Go generators
         run: |
-          curl -fsSL -o "$RUNNER_TEMP/protoc.zip" \
-            https://github.com/protocolbuffers/protobuf/releases/download/v21.12/protoc-21.12-linux-x86_64.zip
-          mkdir -p "$RUNNER_TEMP/protoc"
-          unzip -q "$RUNNER_TEMP/protoc.zip" -d "$RUNNER_TEMP/protoc"
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/protoc/bin" "$RUNNER_TEMP/protoc/include"
+          if curl -fsSL --retry 5 --retry-all-errors --retry-delay 2 \
+            -o "$RUNNER_TEMP/protoc.zip" \
+            https://github.com/protocolbuffers/protobuf/releases/download/v21.12/protoc-21.12-linux-x86_64.zip; then
+            unzip -q "$RUNNER_TEMP/protoc.zip" -d "$RUNNER_TEMP/protoc"
+          else
+            echo "GitHub release download failed; using the pinned Maven Central protoc artifact."
+            sudo apt-get update
+            sudo apt-get install -y libprotobuf-dev
+            curl -fsSL --retry 5 --retry-all-errors --retry-delay 2 \
+              -o "$RUNNER_TEMP/protoc/bin/protoc" \
+              https://repo.maven.apache.org/maven2/com/google/protobuf/protoc/3.21.12/protoc-3.21.12-linux-x86_64.exe
+            chmod +x "$RUNNER_TEMP/protoc/bin/protoc"
+            cp -R /usr/include/google "$RUNNER_TEMP/protoc/include/"
+            echo "PROTO_INCLUDE=$RUNNER_TEMP/protoc/include" >> "$GITHUB_ENV"
+          fi
           echo "$RUNNER_TEMP/protoc/bin" >> "$GITHUB_PATH"
           go install google.golang.org/protobuf/cmd/protoc-gen-go@v1.36.12
           go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@v1.6.2
@@ -190,6 +203,7 @@ jobs:
       RABBITMQ_URL: "amqp://swiftmed:change-me@127.0.0.1:5672/"
       POSTGRES_URL: "postgres://swiftmed:change-me@127.0.0.1:5432/migrate_test?sslmode=disable"
       MESSAGING_TEST_DATABASE_URL: "postgres://swiftmed:change-me@127.0.0.1:5432/messaging_test?sslmode=disable"
+      ANALYTICS_TEST_DATABASE_URL: "postgres://swiftmed:change-me@127.0.0.1:5432/analytics_test?sslmode=disable"
       EXPIRY_TEST_DATABASE_URL: "postgres://swiftmed:change-me@127.0.0.1:5432/expiry_test?sslmode=disable"
       FEEDBACK_TEST_DATABASE_URL: "postgres://swiftmed:change-me@127.0.0.1:5432/feedback_test?sslmode=disable"
       GEO_TEST_DATABASE_URL: "postgres://swiftmed:change-me@127.0.0.1:5432/geo_test?sslmode=disable"
@@ -215,7 +229,7 @@ jobs:
 
       - name: Create the test databases
         run: |
-          for db in migrate_test messaging_test expiry_test feedback_test geo_test auth_test holds_test inventory_test pharmacy_registry_test pricing_test trust_test user_profile_test watchlist_test; do
+          for db in migrate_test messaging_test analytics_test expiry_test feedback_test geo_test auth_test holds_test inventory_test pharmacy_registry_test pricing_test trust_test user_profile_test watchlist_test; do
             psql "${PG}/postgres" -v ON_ERROR_STOP=1 -c "CREATE DATABASE ${db}"
           done
 

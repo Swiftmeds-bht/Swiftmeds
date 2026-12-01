@@ -40,7 +40,12 @@ fi
 find "$OUT_DIR" -name '*.pb.go' -delete
 find "$OUT_DIR" -mindepth 1 -type d -empty -delete
 
-protoc -I "$PROTO_DIR" \
+include_args=()
+if [[ -n "${PROTO_INCLUDE:-}" ]]; then
+  include_args=(-I "$PROTO_INCLUDE")
+fi
+
+protoc -I "$PROTO_DIR" "${include_args[@]}" \
   --go_out="$OUT_DIR" --go_opt=paths=source_relative \
   --go-grpc_out="$OUT_DIR" --go-grpc_opt=paths=source_relative \
   "${files[@]}"

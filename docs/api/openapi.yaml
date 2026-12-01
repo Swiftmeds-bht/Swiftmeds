@@ -336,7 +336,7 @@ paths:
                 currentPassword: { type: string, format: password }
                 newPassword: { type: string, format: password, minLength: 8, maxLength: 72 }
       responses:
-        "204": { description: Password changed; refresh tokens revoked. }
+        "204": { description: "Password changed; refresh tokens revoked." }
         "400": { $ref: "#/components/responses/BadRequest" }
         "401": { description: Current password is wrong. }
         default: { $ref: "#/components/responses/ServerError" }
@@ -361,9 +361,9 @@ paths:
                 resetToken: { type: string }
                 newPassword: { type: string, format: password, minLength: 8, maxLength: 72 }
       responses:
-        "204": { description: Password changed; token consumed and refresh tokens revoked. }
+        "204": { description: "Password changed; token consumed and refresh tokens revoked." }
         "400": { $ref: "#/components/responses/BadRequest" }
-        "401": { description: Reset token is invalid, expired, or already used. }
+        "401": { description: "Reset token is invalid, expired, or already used." }
         default: { $ref: "#/components/responses/ServerError" }
   /api/v1/products:
     get:
