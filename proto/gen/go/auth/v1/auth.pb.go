@@ -747,6 +747,286 @@ func (x *LinkPharmacyResponse) GetPharmacyId() string {
 	return ""
 }
 
+type CreatePasswordResetTokenRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreatePasswordResetTokenRequest) Reset() {
+	*x = CreatePasswordResetTokenRequest{}
+	mi := &file_auth_v1_auth_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreatePasswordResetTokenRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreatePasswordResetTokenRequest) ProtoMessage() {}
+
+func (x *CreatePasswordResetTokenRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_auth_v1_auth_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreatePasswordResetTokenRequest.ProtoReflect.Descriptor instead.
+func (*CreatePasswordResetTokenRequest) Descriptor() ([]byte, []int) {
+	return file_auth_v1_auth_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *CreatePasswordResetTokenRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+type CreatePasswordResetTokenResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ResetToken    string                 `protobuf:"bytes,1,opt,name=reset_token,json=resetToken,proto3" json:"reset_token,omitempty"`
+	ExpiresAt     *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreatePasswordResetTokenResponse) Reset() {
+	*x = CreatePasswordResetTokenResponse{}
+	mi := &file_auth_v1_auth_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreatePasswordResetTokenResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreatePasswordResetTokenResponse) ProtoMessage() {}
+
+func (x *CreatePasswordResetTokenResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_auth_v1_auth_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreatePasswordResetTokenResponse.ProtoReflect.Descriptor instead.
+func (*CreatePasswordResetTokenResponse) Descriptor() ([]byte, []int) {
+	return file_auth_v1_auth_proto_rawDescGZIP(), []int{14}
+}
+
+func (x *CreatePasswordResetTokenResponse) GetResetToken() string {
+	if x != nil {
+		return x.ResetToken
+	}
+	return ""
+}
+
+func (x *CreatePasswordResetTokenResponse) GetExpiresAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.ExpiresAt
+	}
+	return nil
+}
+
+type ResetPasswordRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ResetToken    string                 `protobuf:"bytes,1,opt,name=reset_token,json=resetToken,proto3" json:"reset_token,omitempty"`
+	NewPassword   string                 `protobuf:"bytes,2,opt,name=new_password,json=newPassword,proto3" json:"new_password,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ResetPasswordRequest) Reset() {
+	*x = ResetPasswordRequest{}
+	mi := &file_auth_v1_auth_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ResetPasswordRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ResetPasswordRequest) ProtoMessage() {}
+
+func (x *ResetPasswordRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_auth_v1_auth_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ResetPasswordRequest.ProtoReflect.Descriptor instead.
+func (*ResetPasswordRequest) Descriptor() ([]byte, []int) {
+	return file_auth_v1_auth_proto_rawDescGZIP(), []int{15}
+}
+
+func (x *ResetPasswordRequest) GetResetToken() string {
+	if x != nil {
+		return x.ResetToken
+	}
+	return ""
+}
+
+func (x *ResetPasswordRequest) GetNewPassword() string {
+	if x != nil {
+		return x.NewPassword
+	}
+	return ""
+}
+
+type ResetPasswordResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ResetPasswordResponse) Reset() {
+	*x = ResetPasswordResponse{}
+	mi := &file_auth_v1_auth_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ResetPasswordResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ResetPasswordResponse) ProtoMessage() {}
+
+func (x *ResetPasswordResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_auth_v1_auth_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ResetPasswordResponse.ProtoReflect.Descriptor instead.
+func (*ResetPasswordResponse) Descriptor() ([]byte, []int) {
+	return file_auth_v1_auth_proto_rawDescGZIP(), []int{16}
+}
+
+type ChangePasswordRequest struct {
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	UserId          string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	CurrentPassword string                 `protobuf:"bytes,2,opt,name=current_password,json=currentPassword,proto3" json:"current_password,omitempty"`
+	NewPassword     string                 `protobuf:"bytes,3,opt,name=new_password,json=newPassword,proto3" json:"new_password,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *ChangePasswordRequest) Reset() {
+	*x = ChangePasswordRequest{}
+	mi := &file_auth_v1_auth_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ChangePasswordRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ChangePasswordRequest) ProtoMessage() {}
+
+func (x *ChangePasswordRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_auth_v1_auth_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ChangePasswordRequest.ProtoReflect.Descriptor instead.
+func (*ChangePasswordRequest) Descriptor() ([]byte, []int) {
+	return file_auth_v1_auth_proto_rawDescGZIP(), []int{17}
+}
+
+func (x *ChangePasswordRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+func (x *ChangePasswordRequest) GetCurrentPassword() string {
+	if x != nil {
+		return x.CurrentPassword
+	}
+	return ""
+}
+
+func (x *ChangePasswordRequest) GetNewPassword() string {
+	if x != nil {
+		return x.NewPassword
+	}
+	return ""
+}
+
+type ChangePasswordResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ChangePasswordResponse) Reset() {
+	*x = ChangePasswordResponse{}
+	mi := &file_auth_v1_auth_proto_msgTypes[18]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ChangePasswordResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ChangePasswordResponse) ProtoMessage() {}
+
+func (x *ChangePasswordResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_auth_v1_auth_proto_msgTypes[18]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ChangePasswordResponse.ProtoReflect.Descriptor instead.
+func (*ChangePasswordResponse) Descriptor() ([]byte, []int) {
+	return file_auth_v1_auth_proto_rawDescGZIP(), []int{18}
+}
+
 var File_auth_v1_auth_proto protoreflect.FileDescriptor
 
 const file_auth_v1_auth_proto_rawDesc = "" +
@@ -793,20 +1073,40 @@ const file_auth_v1_auth_proto_rawDesc = "" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\x12*\n" +
 	"\x04role\x18\x02 \x01(\x0e2\x16.swiftmed.auth.v1.RoleR\x04role\x12\x1f\n" +
 	"\vpharmacy_id\x18\x03 \x01(\tR\n" +
-	"pharmacyId*W\n" +
+	"pharmacyId\":\n" +
+	"\x1fCreatePasswordResetTokenRequest\x12\x17\n" +
+	"\auser_id\x18\x01 \x01(\tR\x06userId\"~\n" +
+	" CreatePasswordResetTokenResponse\x12\x1f\n" +
+	"\vreset_token\x18\x01 \x01(\tR\n" +
+	"resetToken\x129\n" +
+	"\n" +
+	"expires_at\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\"Z\n" +
+	"\x14ResetPasswordRequest\x12\x1f\n" +
+	"\vreset_token\x18\x01 \x01(\tR\n" +
+	"resetToken\x12!\n" +
+	"\fnew_password\x18\x02 \x01(\tR\vnewPassword\"\x17\n" +
+	"\x15ResetPasswordResponse\"~\n" +
+	"\x15ChangePasswordRequest\x12\x17\n" +
+	"\auser_id\x18\x01 \x01(\tR\x06userId\x12)\n" +
+	"\x10current_password\x18\x02 \x01(\tR\x0fcurrentPassword\x12!\n" +
+	"\fnew_password\x18\x03 \x01(\tR\vnewPassword\"\x18\n" +
+	"\x16ChangePasswordResponse*W\n" +
 	"\x04Role\x12\x14\n" +
 	"\x10ROLE_UNSPECIFIED\x10\x00\x12\x10\n" +
 	"\fROLE_PATIENT\x10\x01\x12\x17\n" +
 	"\x13ROLE_PHARMACY_STAFF\x10\x02\x12\x0e\n" +
 	"\n" +
-	"ROLE_ADMIN\x10\x032\x97\x04\n" +
+	"ROLE_ADMIN\x10\x032\xe2\x06\n" +
 	"\vAuthService\x12Q\n" +
 	"\bRegister\x12!.swiftmed.auth.v1.RegisterRequest\x1a\".swiftmed.auth.v1.RegisterResponse\x12H\n" +
 	"\x05Login\x12\x1e.swiftmed.auth.v1.LoginRequest\x1a\x1f.swiftmed.auth.v1.LoginResponse\x12]\n" +
 	"\fRefreshToken\x12%.swiftmed.auth.v1.RefreshTokenRequest\x1a&.swiftmed.auth.v1.RefreshTokenResponse\x12`\n" +
 	"\rValidateToken\x12&.swiftmed.auth.v1.ValidateTokenRequest\x1a'.swiftmed.auth.v1.ValidateTokenResponse\x12K\n" +
 	"\x06Logout\x12\x1f.swiftmed.auth.v1.LogoutRequest\x1a .swiftmed.auth.v1.LogoutResponse\x12]\n" +
-	"\fLinkPharmacy\x12%.swiftmed.auth.v1.LinkPharmacyRequest\x1a&.swiftmed.auth.v1.LinkPharmacyResponseB@Z>github.com/Swiftmeds-bht/Swiftmeds/proto/gen/go/auth/v1;authv1b\x06proto3"
+	"\fLinkPharmacy\x12%.swiftmed.auth.v1.LinkPharmacyRequest\x1a&.swiftmed.auth.v1.LinkPharmacyResponse\x12\x81\x01\n" +
+	"\x18CreatePasswordResetToken\x121.swiftmed.auth.v1.CreatePasswordResetTokenRequest\x1a2.swiftmed.auth.v1.CreatePasswordResetTokenResponse\x12`\n" +
+	"\rResetPassword\x12&.swiftmed.auth.v1.ResetPasswordRequest\x1a'.swiftmed.auth.v1.ResetPasswordResponse\x12c\n" +
+	"\x0eChangePassword\x12'.swiftmed.auth.v1.ChangePasswordRequest\x1a(.swiftmed.auth.v1.ChangePasswordResponseB@Z>github.com/Swiftmeds-bht/Swiftmeds/proto/gen/go/auth/v1;authv1b\x06proto3"
 
 var (
 	file_auth_v1_auth_proto_rawDescOnce sync.Once
@@ -821,50 +1121,63 @@ func file_auth_v1_auth_proto_rawDescGZIP() []byte {
 }
 
 var file_auth_v1_auth_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_auth_v1_auth_proto_msgTypes = make([]protoimpl.MessageInfo, 13)
+var file_auth_v1_auth_proto_msgTypes = make([]protoimpl.MessageInfo, 19)
 var file_auth_v1_auth_proto_goTypes = []any{
-	(Role)(0),                     // 0: swiftmed.auth.v1.Role
-	(*TokenPair)(nil),             // 1: swiftmed.auth.v1.TokenPair
-	(*RegisterRequest)(nil),       // 2: swiftmed.auth.v1.RegisterRequest
-	(*RegisterResponse)(nil),      // 3: swiftmed.auth.v1.RegisterResponse
-	(*LoginRequest)(nil),          // 4: swiftmed.auth.v1.LoginRequest
-	(*LoginResponse)(nil),         // 5: swiftmed.auth.v1.LoginResponse
-	(*RefreshTokenRequest)(nil),   // 6: swiftmed.auth.v1.RefreshTokenRequest
-	(*RefreshTokenResponse)(nil),  // 7: swiftmed.auth.v1.RefreshTokenResponse
-	(*ValidateTokenRequest)(nil),  // 8: swiftmed.auth.v1.ValidateTokenRequest
-	(*ValidateTokenResponse)(nil), // 9: swiftmed.auth.v1.ValidateTokenResponse
-	(*LogoutRequest)(nil),         // 10: swiftmed.auth.v1.LogoutRequest
-	(*LogoutResponse)(nil),        // 11: swiftmed.auth.v1.LogoutResponse
-	(*LinkPharmacyRequest)(nil),   // 12: swiftmed.auth.v1.LinkPharmacyRequest
-	(*LinkPharmacyResponse)(nil),  // 13: swiftmed.auth.v1.LinkPharmacyResponse
-	(*timestamppb.Timestamp)(nil), // 14: google.protobuf.Timestamp
+	(Role)(0),                                // 0: swiftmed.auth.v1.Role
+	(*TokenPair)(nil),                        // 1: swiftmed.auth.v1.TokenPair
+	(*RegisterRequest)(nil),                  // 2: swiftmed.auth.v1.RegisterRequest
+	(*RegisterResponse)(nil),                 // 3: swiftmed.auth.v1.RegisterResponse
+	(*LoginRequest)(nil),                     // 4: swiftmed.auth.v1.LoginRequest
+	(*LoginResponse)(nil),                    // 5: swiftmed.auth.v1.LoginResponse
+	(*RefreshTokenRequest)(nil),              // 6: swiftmed.auth.v1.RefreshTokenRequest
+	(*RefreshTokenResponse)(nil),             // 7: swiftmed.auth.v1.RefreshTokenResponse
+	(*ValidateTokenRequest)(nil),             // 8: swiftmed.auth.v1.ValidateTokenRequest
+	(*ValidateTokenResponse)(nil),            // 9: swiftmed.auth.v1.ValidateTokenResponse
+	(*LogoutRequest)(nil),                    // 10: swiftmed.auth.v1.LogoutRequest
+	(*LogoutResponse)(nil),                   // 11: swiftmed.auth.v1.LogoutResponse
+	(*LinkPharmacyRequest)(nil),              // 12: swiftmed.auth.v1.LinkPharmacyRequest
+	(*LinkPharmacyResponse)(nil),             // 13: swiftmed.auth.v1.LinkPharmacyResponse
+	(*CreatePasswordResetTokenRequest)(nil),  // 14: swiftmed.auth.v1.CreatePasswordResetTokenRequest
+	(*CreatePasswordResetTokenResponse)(nil), // 15: swiftmed.auth.v1.CreatePasswordResetTokenResponse
+	(*ResetPasswordRequest)(nil),             // 16: swiftmed.auth.v1.ResetPasswordRequest
+	(*ResetPasswordResponse)(nil),            // 17: swiftmed.auth.v1.ResetPasswordResponse
+	(*ChangePasswordRequest)(nil),            // 18: swiftmed.auth.v1.ChangePasswordRequest
+	(*ChangePasswordResponse)(nil),           // 19: swiftmed.auth.v1.ChangePasswordResponse
+	(*timestamppb.Timestamp)(nil),            // 20: google.protobuf.Timestamp
 }
 var file_auth_v1_auth_proto_depIdxs = []int32{
-	14, // 0: swiftmed.auth.v1.TokenPair.access_token_expires_at:type_name -> google.protobuf.Timestamp
+	20, // 0: swiftmed.auth.v1.TokenPair.access_token_expires_at:type_name -> google.protobuf.Timestamp
 	0,  // 1: swiftmed.auth.v1.RegisterRequest.role:type_name -> swiftmed.auth.v1.Role
 	0,  // 2: swiftmed.auth.v1.LoginResponse.role:type_name -> swiftmed.auth.v1.Role
 	1,  // 3: swiftmed.auth.v1.LoginResponse.tokens:type_name -> swiftmed.auth.v1.TokenPair
 	1,  // 4: swiftmed.auth.v1.RefreshTokenResponse.tokens:type_name -> swiftmed.auth.v1.TokenPair
 	0,  // 5: swiftmed.auth.v1.ValidateTokenResponse.role:type_name -> swiftmed.auth.v1.Role
-	14, // 6: swiftmed.auth.v1.ValidateTokenResponse.expires_at:type_name -> google.protobuf.Timestamp
+	20, // 6: swiftmed.auth.v1.ValidateTokenResponse.expires_at:type_name -> google.protobuf.Timestamp
 	0,  // 7: swiftmed.auth.v1.LinkPharmacyResponse.role:type_name -> swiftmed.auth.v1.Role
-	2,  // 8: swiftmed.auth.v1.AuthService.Register:input_type -> swiftmed.auth.v1.RegisterRequest
-	4,  // 9: swiftmed.auth.v1.AuthService.Login:input_type -> swiftmed.auth.v1.LoginRequest
-	6,  // 10: swiftmed.auth.v1.AuthService.RefreshToken:input_type -> swiftmed.auth.v1.RefreshTokenRequest
-	8,  // 11: swiftmed.auth.v1.AuthService.ValidateToken:input_type -> swiftmed.auth.v1.ValidateTokenRequest
-	10, // 12: swiftmed.auth.v1.AuthService.Logout:input_type -> swiftmed.auth.v1.LogoutRequest
-	12, // 13: swiftmed.auth.v1.AuthService.LinkPharmacy:input_type -> swiftmed.auth.v1.LinkPharmacyRequest
-	3,  // 14: swiftmed.auth.v1.AuthService.Register:output_type -> swiftmed.auth.v1.RegisterResponse
-	5,  // 15: swiftmed.auth.v1.AuthService.Login:output_type -> swiftmed.auth.v1.LoginResponse
-	7,  // 16: swiftmed.auth.v1.AuthService.RefreshToken:output_type -> swiftmed.auth.v1.RefreshTokenResponse
-	9,  // 17: swiftmed.auth.v1.AuthService.ValidateToken:output_type -> swiftmed.auth.v1.ValidateTokenResponse
-	11, // 18: swiftmed.auth.v1.AuthService.Logout:output_type -> swiftmed.auth.v1.LogoutResponse
-	13, // 19: swiftmed.auth.v1.AuthService.LinkPharmacy:output_type -> swiftmed.auth.v1.LinkPharmacyResponse
-	14, // [14:20] is the sub-list for method output_type
-	8,  // [8:14] is the sub-list for method input_type
-	8,  // [8:8] is the sub-list for extension type_name
-	8,  // [8:8] is the sub-list for extension extendee
-	0,  // [0:8] is the sub-list for field type_name
+	20, // 8: swiftmed.auth.v1.CreatePasswordResetTokenResponse.expires_at:type_name -> google.protobuf.Timestamp
+	2,  // 9: swiftmed.auth.v1.AuthService.Register:input_type -> swiftmed.auth.v1.RegisterRequest
+	4,  // 10: swiftmed.auth.v1.AuthService.Login:input_type -> swiftmed.auth.v1.LoginRequest
+	6,  // 11: swiftmed.auth.v1.AuthService.RefreshToken:input_type -> swiftmed.auth.v1.RefreshTokenRequest
+	8,  // 12: swiftmed.auth.v1.AuthService.ValidateToken:input_type -> swiftmed.auth.v1.ValidateTokenRequest
+	10, // 13: swiftmed.auth.v1.AuthService.Logout:input_type -> swiftmed.auth.v1.LogoutRequest
+	12, // 14: swiftmed.auth.v1.AuthService.LinkPharmacy:input_type -> swiftmed.auth.v1.LinkPharmacyRequest
+	14, // 15: swiftmed.auth.v1.AuthService.CreatePasswordResetToken:input_type -> swiftmed.auth.v1.CreatePasswordResetTokenRequest
+	16, // 16: swiftmed.auth.v1.AuthService.ResetPassword:input_type -> swiftmed.auth.v1.ResetPasswordRequest
+	18, // 17: swiftmed.auth.v1.AuthService.ChangePassword:input_type -> swiftmed.auth.v1.ChangePasswordRequest
+	3,  // 18: swiftmed.auth.v1.AuthService.Register:output_type -> swiftmed.auth.v1.RegisterResponse
+	5,  // 19: swiftmed.auth.v1.AuthService.Login:output_type -> swiftmed.auth.v1.LoginResponse
+	7,  // 20: swiftmed.auth.v1.AuthService.RefreshToken:output_type -> swiftmed.auth.v1.RefreshTokenResponse
+	9,  // 21: swiftmed.auth.v1.AuthService.ValidateToken:output_type -> swiftmed.auth.v1.ValidateTokenResponse
+	11, // 22: swiftmed.auth.v1.AuthService.Logout:output_type -> swiftmed.auth.v1.LogoutResponse
+	13, // 23: swiftmed.auth.v1.AuthService.LinkPharmacy:output_type -> swiftmed.auth.v1.LinkPharmacyResponse
+	15, // 24: swiftmed.auth.v1.AuthService.CreatePasswordResetToken:output_type -> swiftmed.auth.v1.CreatePasswordResetTokenResponse
+	17, // 25: swiftmed.auth.v1.AuthService.ResetPassword:output_type -> swiftmed.auth.v1.ResetPasswordResponse
+	19, // 26: swiftmed.auth.v1.AuthService.ChangePassword:output_type -> swiftmed.auth.v1.ChangePasswordResponse
+	18, // [18:27] is the sub-list for method output_type
+	9,  // [9:18] is the sub-list for method input_type
+	9,  // [9:9] is the sub-list for extension type_name
+	9,  // [9:9] is the sub-list for extension extendee
+	0,  // [0:9] is the sub-list for field type_name
 }
 
 func init() { file_auth_v1_auth_proto_init() }
@@ -878,7 +1191,7 @@ func file_auth_v1_auth_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_auth_v1_auth_proto_rawDesc), len(file_auth_v1_auth_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   13,
+			NumMessages:   19,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
