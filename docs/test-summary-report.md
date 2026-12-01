@@ -1,9 +1,11 @@
 # Test Summary Report (SCRUM-76)
 
-**Branch:** `docs/SCRUM-76-test-summary-report`  
-**PR title:** `docs: add test summary report (SCRUM-76)`  
-**Evidence baseline:** repository records available at this branch's HEAD; no new test run was performed for this documentation change.  
-**Overall disposition:** **Not release-qualified.** Recorded test assets and selected results exist, but multiple test levels remain pending and complete executed-test traceability cannot be established from repository evidence.
+| Field | Value |
+|---|---|
+| Branch | `docs/SCRUM-76-test-summary-report` |
+| PR title | `docs: add test summary report (SCRUM-76)` |
+| Evidence baseline | Repository records available at this branch's HEAD; no new test run was performed for this documentation change. |
+| Overall disposition | **Not release-qualified.** Recorded test assets and selected results exist, but multiple test levels remain pending and complete executed-test traceability cannot be established from repository evidence. |
 
 ## Scope and baseline
 
@@ -63,26 +65,26 @@ All 24 provisional requirements have a test-case mapping in the test plan. `Mapp
 | SRS-F-01 | TC-001, TC-002 | TC-001 automated in Compose; no commit-specific run artifact. TC-002 run result not recorded. |
 | SRS-F-02 | TC-003, TC-004 | TC-003 automated in Compose; TC-004 run result not recorded. |
 | SRS-F-03 | TC-005, TC-006 | Tests specified; executed result not recorded. |
-| SRS-F-04 | TC-007, TC-008 | Ranking unit cases recorded; mutation result recorded for Ranking domain. |
+| SRS-F-04 | TC-007, TC-008 | Ranking decision-table and paid-placement invariant unit tests are recorded as executed; Ranking domain mutation run also recorded. |
 | SRS-F-05 | TC-009 | E2E/UAT/accessibility result not recorded. |
-| SRS-F-06 | TC-010, TC-011 | Unit/integration/Compose automation recorded for hold creation and expiry boundary; no full current run artifact. |
-| SRS-F-07 | TC-012, TC-013 | Concurrent and idempotency tests recorded; reservation load run pending. |
-| SRS-F-08 | TC-014 | Unit assertions recorded; participant/E2E result not recorded. |
-| SRS-F-09 | TC-015, TC-016 | Unit and saga integration automation recorded; no full current run artifact. |
+| SRS-F-06 | TC-010, TC-011 | Gateway quantity-boundary unit test, expiry boundary unit tests, saga integration and Compose automation recorded; no full current run artifact. |
+| SRS-F-07 | TC-012, TC-013 | Inventory concurrent-hold integration and duplicate-event unit/integration evidence recorded; reservation load run pending. |
+| SRS-F-08 | TC-014 | Holds domain/app unit evidence checks invalid and repeated collection; full E2E and participant results are not recorded. |
+| SRS-F-09 | TC-015, TC-016 | Expiry/cancel unit and saga integration evidence recorded, including repeated calls and stock release. |
 | SRS-F-10 | TC-017, TC-018 | Test cases mapped; execution result not recorded. |
 | SRS-F-11 | TC-019, TC-020 | Test cases mapped; execution result not recorded. |
 | SRS-F-12 | TC-021, TC-022 | Unit decision-table tests specified; participant flow/qualifying seed not ready and E2E/UAT not tested. |
-| SRS-F-13 | TC-023, TC-024 | Unit/integration and Compose automation recorded; participant result pending. |
+| SRS-F-13 | TC-023, TC-024 | Watchlist lifecycle unit and Postgres integration evidence, plus Compose restock-alert automation, are recorded; participant result pending. |
 | SRS-F-14 | TC-025, TC-026, TC-041, TC-042 | Pharmacy approval/rejection automation described; dashboard stock TC-026 and pharmacy accessibility TC-038 were noted as not yet covered in the plan. |
-| SRS-F-15 | TC-027, TC-028 | Auth tests recorded; role authorization explicitly partial. |
-| SRS-F-16 | TC-029, TC-030 | Gateway tests recorded as partial; complete REST/gRPC contract result unavailable. |
-| SRS-F-17 | TC-031, TC-032 | Saga retry and RabbitMQ contract automation recorded; no full current run artifact. |
-| SRS-F-18 | TC-033 | Feedback/trust unit and Compose automation recorded; UAT pending. |
-| SRS-NFR-01 | TC-012, TC-013, TC-031 | Concurrent/idempotent/saga cases recorded; load profile pending. |
+| SRS-F-15 | TC-027, TC-028 | Authentication state unit tests and partial role/authorization unit tests are recorded. |
+| SRS-F-16 | TC-029, TC-030 | Partial gateway validation and gRPC-to-HTTP mapping/client-factory unit results are recorded; complete REST/gRPC contract result unavailable. |
+| SRS-F-17 | TC-031, TC-032 | Messaging retry/dedupe unit tests and saga RabbitMQ contract/replay integration evidence are recorded. |
+| SRS-F-18 | TC-033 | Feedback service unit and Compose integration evidence are recorded; UAT pending. |
+| SRS-NFR-01 | TC-012, TC-013, TC-031 | Concurrent inventory and idempotent saga tests are recorded; Inventory mutation testing killed all 57 mutants. Reservation load profile remains pending. |
 | SRS-NFR-02 | TC-034 | Test case mapped; execution result not recorded. |
 | SRS-NFR-03 | TC-035, TC-036 | Search load profile passed as above; reservation load has no result. |
 | SRS-NFR-04 | TC-037, TC-038 | Patient component checks partial; Cypress/mobile checks not run; pharmacy accessibility not covered in the recorded automation inventory. |
-| SRS-NFR-05 | TC-039 | Migration integration tests recorded; full public contract compatibility result not recorded. |
+| SRS-NFR-05 | TC-039 | Migration integration tests are recorded as executed (ordered, once-only, rollback, concurrent replicas); broader public contract compatibility result is not recorded. |
 | SRS-NFR-06 | TC-040 | Test case mapped; execution result not recorded. |
 
 ### External SRS alignment gaps
@@ -95,5 +97,9 @@ The external SCRUM-80 UAT baseline adds or groups formal `FR`/`NFR` identifiers 
 
 - [Test plan and case register](test-plan.md)
 - [UAT readiness, results, defects and traceability](uat.md)
+- [BDD feature scenarios and requirement mapping](../tests/features/README.md)
+- [Integration suite and reservation saga scenarios](../tests/integration/README.md)
+- [k6 profiles and thresholds](../tests/load/README.md)
 - [Search load run results](../tests/load/results/search.md)
 - [Accessibility/mobile run status](../tests/e2e/accessibility-mobile-summary.md)
+- [CI test job definitions](../.github/workflows/ci.yml)
