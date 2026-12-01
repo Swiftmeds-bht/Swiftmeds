@@ -19,3 +19,7 @@ func NewFeedbackClient(client feedbackv1.FeedbackServiceClient) *FeedbackClient 
 func (c *FeedbackClient) SubmitFeedback(ctx context.Context, req *feedbackv1.SubmitFeedbackRequest) (*feedbackv1.SubmitFeedbackResponse, error) {
 	return c.client.SubmitFeedback(ctx, req)
 }
+
+func (c *FeedbackClient) ListPharmacyFeedback(ctx context.Context, req *feedbackv1.ListPharmacyFeedbackRequest) (*feedbackv1.ListPharmacyFeedbackResponse, error) {
+	return c.client.ListPharmacyFeedback(ctx, req)
+}

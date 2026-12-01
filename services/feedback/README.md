@@ -39,7 +39,14 @@ patient ID and no comment**: minimal personal data (risk R8).
   and a comment, and `FeedbackSubmitted` has no field for it. Adding one means changing `proto/`, which
   needs the architecture lead.
 - **"Or a visit".** The contract has no visit, only holds, so feedback needs a collected hold.
-- **Gateway routes.** The gateway does not expose Feedback yet.
+
+## Gateway routes
+
+- `POST /api/v1/holds/{holdId}/feedback`: the patient who collected a hold submits feedback on it.
+- `GET /api/v1/pharmacies/{pharmacyId}/feedback` (SCRUM-152): the pharmacy's own staff and admins read
+  its feedback, newest first, paged. No patient IDs are returned.
+
+Both are in [`docs/api/openapi.yaml`](../../docs/api/openapi.yaml).
 
 ## Config
 
