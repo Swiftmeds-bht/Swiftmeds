@@ -13,13 +13,27 @@ import { gatewayUrl as configuredGatewayUrl } from "./data-source";
 import { refreshOnce, type RefreshOptions } from "./refresh";
 import { SESSION_COOKIE, encodeSession, needsRefresh, parseSession, sessionCookieOptions } from "./session";
 
-export async function refreshInProxy(request: NextRequest, options: Partial<RefreshOptions> = {}): Promise<NextResponse> {
+/** Wait before the one retry of a refresh that could not reach the gateway. */
+export const REFRESH_RETRY_DELAY_MS = 300;
+
+export async function refreshInProxy(
+  request: NextRequest,
+  options: Partial<RefreshOptions> & { retryDelayMs?: number } = {},
+): Promise<NextResponse> {
   const gatewayUrl = options.gatewayUrl ?? configuredGatewayUrl();
   const now = options.now ?? Date.now;
   const session = parseSession(request.cookies.get(SESSION_COOKIE)?.value);
   if (!gatewayUrl || !session || !needsRefresh(session, now())) return NextResponse.next();
 
-  const outcome = await refreshOnce(session, { ...options, gatewayUrl, now });
+  const refreshOptions = { ...options, gatewayUrl, now };
+  let outcome = await refreshOnce(session, refreshOptions);
+  if (outcome.kind === "failed") {
+    // On Vercel a request to the API now and then never arrives (SCRUM-165).
+    // With the access token already expired, giving up here signs the patient
+    // out, so try once more before keeping the old session.
+    await new Promise((resolve) => setTimeout(resolve, options.retryDelayMs ?? REFRESH_RETRY_DELAY_MS));
+    outcome = await refreshOnce(session, refreshOptions);
+  }
   if (outcome.kind === "failed") {
     console.warn(`session refresh failed (${outcome.reason}); keeping the session for now`);
     return NextResponse.next();
