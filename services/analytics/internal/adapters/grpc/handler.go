@@ -41,12 +41,28 @@ func (h *Handler) GetUnmetDemand(ctx context.Context, req *analyticsv1.GetUnmetD
 	return &analyticsv1.GetUnmetDemandResponse{Items: out}, nil
 }
 
-func (h *Handler) GetPharmacyStats(context.Context, *analyticsv1.GetPharmacyStatsRequest) (*analyticsv1.GetPharmacyStatsResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "pharmacy stats is not implemented")
+func (h *Handler) GetPharmacyStats(ctx context.Context, req *analyticsv1.GetPharmacyStatsRequest) (*analyticsv1.GetPharmacyStatsResponse, error) {
+	tr := req.GetRange()
+	if tr == nil || tr.GetFrom() == nil || tr.GetTo() == nil {
+		return nil, status.Error(codes.InvalidArgument, domain.ErrInvalidRange.Error())
+	}
+	s, err := h.svc.GetPharmacyStats(ctx, domain.StatsQuery{
+		PharmacyID: req.GetPharmacyId(), From: tr.GetFrom().AsTime(), To: tr.GetTo().AsTime(),
+	})
+	if err != nil {
+		return nil, toStatus(err)
+	}
+	return &analyticsv1.GetPharmacyStatsResponse{
+		HoldsRequested: s.HoldsRequested, HoldsConfirmed: s.HoldsConfirmed,
+		HoldsUnavailable: s.HoldsUnavailable, HoldsCollected: s.HoldsCollected,
+		HoldsExpired: s.HoldsExpired, FeedbackCount: s.FeedbackCount,
+		FeedbackInStockCount: s.FeedbackInStockCount, AverageRating: s.AverageRating,
+	}, nil
 }
 
 func toStatus(err error) error {
-	if errors.Is(err, domain.ErrInvalidRange) || errors.Is(err, domain.ErrMissingProduct) {
+	if errors.Is(err, domain.ErrInvalidRange) || errors.Is(err, domain.ErrMissingProduct) ||
+		errors.Is(err, domain.ErrMissingPharmacy) {
 		return status.Error(codes.InvalidArgument, err.Error())
 	}
 	return status.Error(codes.Internal, "internal error")

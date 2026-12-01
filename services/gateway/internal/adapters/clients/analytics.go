@@ -23,3 +23,10 @@ func (c *AnalyticsClient) GetUnmetDemand(
 ) (*analyticsv1.GetUnmetDemandResponse, error) {
 	return c.client.GetUnmetDemand(ctx, req)
 }
+
+func (c *AnalyticsClient) GetPharmacyStats(
+	ctx context.Context,
+	req *analyticsv1.GetPharmacyStatsRequest,
+) (*analyticsv1.GetPharmacyStatsResponse, error) {
+	return c.client.GetPharmacyStats(ctx, req)
+}

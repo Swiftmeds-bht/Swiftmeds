@@ -9,9 +9,26 @@ import (
 )
 
 type repoStub struct {
-	search domain.SearchRecorded
-	stock  domain.StockUnavailable
-	query  domain.DemandQuery
+	search     domain.SearchRecorded
+	stock      domain.StockUnavailable
+	query      domain.DemandQuery
+	holds      []domain.HoldEvent
+	feedback   []domain.FeedbackSubmitted
+	statsQuery domain.StatsQuery
+	stats      domain.PharmacyStats
+}
+
+func (r *repoStub) StoreHoldEvent(_ context.Context, e domain.HoldEvent) error {
+	r.holds = append(r.holds, e)
+	return nil
+}
+func (r *repoStub) StoreFeedbackSubmitted(_ context.Context, e domain.FeedbackSubmitted) error {
+	r.feedback = append(r.feedback, e)
+	return nil
+}
+func (r *repoStub) PharmacyStats(_ context.Context, q domain.StatsQuery) (domain.PharmacyStats, error) {
+	r.statsQuery = q
+	return r.stats, nil
 }
 
 func (r *repoStub) StoreSearchRecorded(_ context.Context, e domain.SearchRecorded) error {

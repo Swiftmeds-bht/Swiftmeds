@@ -6,8 +6,11 @@ import (
 )
 
 var (
-	ErrInvalidRange   = errors.New("invalid time range")
-	ErrMissingProduct = errors.New("product_id is required")
+	ErrInvalidRange    = errors.New("invalid time range")
+	ErrMissingProduct  = errors.New("product_id is required")
+	ErrMissingPharmacy = errors.New("pharmacy_id is required")
+	ErrInvalidRating   = errors.New("rating must be 0 (not given) or 1 to 5")
+	ErrUnknownHoldKind = errors.New("unknown hold event kind")
 )
 
 type SearchRecorded struct {

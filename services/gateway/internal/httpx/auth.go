@@ -143,7 +143,7 @@ func roleForRoute(path string) authv1.Role {
 	switch {
 	case routeMatches(path, "/api/v1/pharmacy"), routeMatches(path, "/api/v1/pharmacies"):
 		return authv1.Role_ROLE_PHARMACY_STAFF
-	case routeMatches(path, "/api/v1/admin"):
+	case routeMatches(path, "/api/v1/admin"), routeMatches(path, "/api/v1/analytics"):
 		return authv1.Role_ROLE_ADMIN
 	default:
 		return authv1.Role_ROLE_UNSPECIFIED

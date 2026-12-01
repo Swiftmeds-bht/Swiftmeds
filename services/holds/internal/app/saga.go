@@ -111,5 +111,6 @@ type noEvents struct{}
 
 func (noEvents) HoldRequested(context.Context, domain.Hold) error { return nil }
 func (noEvents) HoldConfirmed(context.Context, domain.Hold) error { return nil }
+func (noEvents) HoldCollected(context.Context, domain.Hold) error { return nil }
 func (noEvents) HoldExpired(context.Context, domain.Hold) error   { return nil }
 func (noEvents) HoldRejected(context.Context, domain.Hold) error  { return nil }

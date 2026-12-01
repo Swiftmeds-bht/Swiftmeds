@@ -32,6 +32,7 @@ const (
 type AnalyticsServiceClient interface {
 	// Medicines people searched for and could not find, most-searched first.
 	GetUnmetDemand(ctx context.Context, in *GetUnmetDemandRequest, opts ...grpc.CallOption) (*GetUnmetDemandResponse, error)
+	// Hold and feedback counts for one pharmacy over a time range.
 	GetPharmacyStats(ctx context.Context, in *GetPharmacyStatsRequest, opts ...grpc.CallOption) (*GetPharmacyStatsResponse, error)
 }
 
@@ -69,6 +70,7 @@ func (c *analyticsServiceClient) GetPharmacyStats(ctx context.Context, in *GetPh
 type AnalyticsServiceServer interface {
 	// Medicines people searched for and could not find, most-searched first.
 	GetUnmetDemand(context.Context, *GetUnmetDemandRequest) (*GetUnmetDemandResponse, error)
+	// Hold and feedback counts for one pharmacy over a time range.
 	GetPharmacyStats(context.Context, *GetPharmacyStatsRequest) (*GetPharmacyStatsResponse, error)
 	mustEmbedUnimplementedAnalyticsServiceServer()
 }

@@ -15,8 +15,21 @@ import (
 )
 
 type fakeAnalyticsClient struct {
-	request  *analyticsv1.GetUnmetDemandRequest
-	response *analyticsv1.GetUnmetDemandResponse
+	request       *analyticsv1.GetUnmetDemandRequest
+	response      *analyticsv1.GetUnmetDemandResponse
+	statsRequest  *analyticsv1.GetPharmacyStatsRequest
+	statsResponse *analyticsv1.GetPharmacyStatsResponse
+}
+
+func (f *fakeAnalyticsClient) GetPharmacyStats(
+	_ context.Context,
+	req *analyticsv1.GetPharmacyStatsRequest,
+) (*analyticsv1.GetPharmacyStatsResponse, error) {
+	f.statsRequest = req
+	if f.statsResponse == nil {
+		return &analyticsv1.GetPharmacyStatsResponse{}, nil
+	}
+	return f.statsResponse, nil
 }
 
 func (f *fakeAnalyticsClient) GetUnmetDemand(

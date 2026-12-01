@@ -903,7 +903,13 @@ paths:
       tags: [Analytics]
       operationId: getPharmacyStats
       summary: Hold and feedback counts for a pharmacy
-      x-status: planned
+      description: |
+        Counts the pharmacy's hold and feedback events between `from` (inclusive)
+        and `to` (exclusive). `to` defaults to now and `from` to 30 days before `to`.
+        Pharmacy staff may ask only for their own pharmacy; admins for any.
+        Analytics builds the counts from events, so a change shows up a moment
+        after it happens.
+      x-status: implemented
       x-grpc: swiftmed.analytics.v1.AnalyticsService/GetPharmacyStats
       x-roles: [ROLE_PHARMACY_STAFF, ROLE_ADMIN]
       parameters:
@@ -1749,8 +1755,11 @@ paths:
       tags: [Analytics]
       operationId: getUnmetDemand
       summary: Medicines people searched for and could not find
-      description: Most-searched first.
-      x-status: planned
+      description: |
+        Most unmet searches first, for admins. `to` defaults to now and `from`
+        to 7 days before `to`. Pharmacy staff use
+        `/api/v1/pharmacies/me/analytics/unmet-demand` for their own area instead.
+      x-status: implemented
       x-grpc: swiftmed.analytics.v1.AnalyticsService/GetUnmetDemand
       x-roles: [ROLE_ADMIN]
       parameters:
@@ -1767,6 +1776,8 @@ paths:
           schema:
             type: integer
             minimum: 1
+            maximum: 100
+            default: 10
       responses:
         "200":
           description: The unmet demand.
@@ -2904,22 +2915,41 @@ components:
             $ref: "#/components/schemas/UnmetDemandItem"
     PharmacyStats:
       type: object
+      description: |
+        Counts of events in the time range. A count of zero is left out of the
+        JSON (proto3), so read a missing field as 0.
       properties:
         holdsRequested:
           type: integer
           format: int32
+          description: Holds patients asked for.
         holdsConfirmed:
           type: integer
           format: int32
+          description: Holds that got stock reserved and a pickup code.
         holdsUnavailable:
           type: integer
           format: int32
+          description: Holds the pharmacy did not have the stock for.
+        holdsCollected:
+          type: integer
+          format: int32
+          description: Holds the patient collected.
+        holdsExpired:
+          type: integer
+          format: int32
+          description: Holds that ran out of time before collection.
         feedbackCount:
           type: integer
           format: int32
         feedbackInStockCount:
           type: integer
           format: int32
+          description: Feedback saying the medicine was in stock.
+        averageRating:
+          type: number
+          format: double
+          description: Mean of the ratings given (1 to 5); 0 when there are none.
     AsOfRequest:
       type: object
       required: [asOf]
