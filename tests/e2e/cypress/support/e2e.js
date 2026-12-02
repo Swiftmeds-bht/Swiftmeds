@@ -8,6 +8,27 @@
 
 const setting = (name) => Cypress.expose(name);
 
+// Runs axe-core with the WCAG 2.1 A and AA rules on the current page and fails
+// on any serious or critical violation, listing each rule and how many elements
+// break it (SCRUM-79). axe-core comes from this folder's package.json; run.sh
+// installs it before Cypress starts.
+Cypress.Commands.add("checkAccessibility", () => {
+  cy.readFile("node_modules/axe-core/axe.min.js", { log: false }).then((source) => {
+    cy.window({ log: false })
+      .then((win) => {
+        if (!win.axe) win.eval(source);
+        return win.axe.run(win.document, {
+          runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"] },
+        });
+      })
+      .then((results) => {
+        const serious = results.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
+        const summary = serious.map((v) => `${v.id} (${v.impact}, ${v.nodes.length} element(s)): ${v.help}`).join("; ");
+        expect(serious, summary || "serious or critical WCAG 2.1 AA violations").to.have.length(0);
+      });
+  });
+});
+
 const stockUrl = () => `${setting("gatewayUrl")}/api/v1/pharmacies/${setting("pharmacyId")}/stock`;
 
 // Warm the search path once per spec file. On a freshly started stack the first
