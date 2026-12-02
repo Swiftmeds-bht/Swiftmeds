@@ -108,12 +108,17 @@ func isPublicRoute(path string) bool {
 }
 
 // isPublicLookup reports whether the request reads one medicine or one
-// pharmacy by ID (getProduct, getPharmacy in docs/api/openapi.yaml, SCRUM-138).
+// pharmacy by ID (getProduct, getPharmacy in docs/api/openapi.yaml, SCRUM-138),
+// or searches medicines by name (listProducts, SCRUM-150).
 // Only GET of exactly one path segment is public: /api/v1/pharmacies/{id}/stock
-// and every other pharmacy route still need a staff token.
+// and every other pharmacy route still need a staff token, and
+// POST /api/v1/products needs an admin's.
 func isPublicLookup(r *http.Request) bool {
 	if r.Method != http.MethodGet && r.Method != http.MethodHead {
 		return false
+	}
+	if r.URL.Path == "/api/v1/products" {
+		return true
 	}
 	for _, prefix := range []string{"/api/v1/products/", "/api/v1/pharmacies/"} {
 		if id, ok := strings.CutPrefix(r.URL.Path, prefix); ok && id != "" && !strings.Contains(id, "/") && id != "me" {
@@ -138,7 +143,7 @@ func roleForRoute(path string) authv1.Role {
 	switch {
 	case routeMatches(path, "/api/v1/pharmacy"), routeMatches(path, "/api/v1/pharmacies"):
 		return authv1.Role_ROLE_PHARMACY_STAFF
-	case routeMatches(path, "/api/v1/admin"):
+	case routeMatches(path, "/api/v1/admin"), routeMatches(path, "/api/v1/analytics"):
 		return authv1.Role_ROLE_ADMIN
 	default:
 		return authv1.Role_ROLE_UNSPECIFIED

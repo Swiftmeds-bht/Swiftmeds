@@ -31,9 +31,26 @@ function csvField(value: string): string {
  * pre-filled, so the pharmacist only has to change the quantities. Prices are
  * left blank, which Stock Sync treats as "keep the current price".
  */
-export function csvTemplate(stock: StockLevel[] = []): string {
-  const rows = stock.map((item) => [csvField(item.productId), String(item.quantityOnHand ?? 0), ""].join(","));
-  return [CSV_HEADER, ...rows].join("\r\n") + "\r\n";
+export function csvTemplate(stock: StockLevel[] = [], names: ReadonlyMap<string, string> = new Map()): string {
+  const rows = stock.map((item) =>
+    [csvField(item.productId), String(item.quantityOnHand ?? 0), "", csvField(names.get(item.productId) ?? "")].join(","),
+  );
+  return [TEMPLATE_HEADER, ...rows].join("\r\n") + "\r\n";
+}
+
+/** The template's header: the import's columns plus "medicine", a name for people that Stock Sync ignores (SCRUM-167). */
+export const TEMPLATE_HEADER = `${CSV_HEADER},medicine`;
+
+/**
+ * A rejected row's product ID and reason. Stock Sync sometimes puts the ID
+ * at the start of the reason ("<id>: unknown product_id") instead of in its
+ * own field; the report shows it in the Product ID column either way.
+ */
+export function rowErrorParts(row: { productId?: string; message?: string }): { productId?: string; reason: string } {
+  const message = row.message ?? "Rejected";
+  if (row.productId) return { productId: row.productId, reason: message };
+  const match = /^([0-9a-fA-F-]{8,}):\s*(.+)$/.exec(message);
+  return match ? { productId: match[1], reason: match[2] } : { reason: message };
 }
 
 export interface JobSummary {

@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 
-import { CSV_HEADER, MAX_CSV_BYTES, csvFileProblem, csvTemplate, jobSummary } from "./stock-csv";
+import {
+  CSV_HEADER,
+  MAX_CSV_BYTES,
+  TEMPLATE_HEADER,
+  csvFileProblem,
+  csvTemplate,
+  jobSummary,
+  rowErrorParts,
+} from "./stock-csv";
 
 describe("csvFileProblem", () => {
   it("accepts a non-empty .csv up to 1 MB", () => {
@@ -19,19 +27,46 @@ describe("csvFileProblem", () => {
 
 describe("csvTemplate", () => {
   it("is just the header without stock", () => {
-    expect(csvTemplate()).toBe(`${CSV_HEADER}\r\n`);
+    expect(TEMPLATE_HEADER).toBe(`${CSV_HEADER},medicine`);
+    expect(csvTemplate()).toBe(`${TEMPLATE_HEADER}\r\n`);
   });
 
-  it("is pre-filled with current quantities and blank prices", () => {
-    const csv = csvTemplate([
-      { pharmacyId: "ph", productId: "p-1", quantityOnHand: 12 },
-      { pharmacyId: "ph", productId: "p-2" },
+  it("is pre-filled with current quantities, blank prices and the medicine's name (SCRUM-167)", () => {
+    const csv = csvTemplate(
+      [
+        { pharmacyId: "ph", productId: "p-1", quantityOnHand: 12 },
+        { pharmacyId: "ph", productId: "p-2" },
+      ],
+      new Map([["p-1", "Ibuprofen Tablets (400mg tablet, Ibuprofen)"]]),
+    );
+    expect(csv.split("\r\n")).toEqual([
+      TEMPLATE_HEADER,
+      'p-1,12,,"Ibuprofen Tablets (400mg tablet, Ibuprofen)"',
+      "p-2,0,,",
+      "",
     ]);
-    expect(csv.split("\r\n")).toEqual([CSV_HEADER, "p-1,12,", "p-2,0,", ""]);
   });
 
   it("quotes product IDs that would break the CSV", () => {
     expect(csvTemplate([{ pharmacyId: "ph", productId: 'a,"b"', quantityOnHand: 1 }])).toContain('"a,""b""",1,');
+  });
+});
+
+describe("rowErrorParts", () => {
+  it("moves an ID from the start of the reason into its own column", () => {
+    expect(rowErrorParts({ message: "10000000-0000-4000-8000-999999999999: unknown product_id" })).toEqual({
+      productId: "10000000-0000-4000-8000-999999999999",
+      reason: "unknown product_id",
+    });
+  });
+
+  it("keeps a reason without an ID, and an ID the row already has", () => {
+    expect(rowErrorParts({ message: "quantity must be a whole number" })).toEqual({ reason: "quantity must be a whole number" });
+    expect(rowErrorParts({ productId: "p-1", message: "duplicate product_id" })).toEqual({
+      productId: "p-1",
+      reason: "duplicate product_id",
+    });
+    expect(rowErrorParts({})).toEqual({ reason: "Rejected" });
   });
 });
 

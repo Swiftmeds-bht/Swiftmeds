@@ -91,6 +91,27 @@ func TestAuthChecksRoleAndAddsIdentityToContext(t *testing.T) {
 	}
 }
 
+// Country-wide analytics are for admins only (SCRUM-149); pharmacy staff get 403.
+func TestAuthLimitsAnalyticsRoutesToAdmins(t *testing.T) {
+	auth := &fakeAuthenticator{identity: ports.Identity{UserID: "user-1", Role: authv1.Role_ROLE_PHARMACY_STAFF, PharmacyID: "pharmacy-1"}}
+	handler := Auth(auth, http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusNoContent) }))
+	request := httptest.NewRequest(http.MethodGet, "/api/v1/analytics/unmet-demand", nil)
+	request.Header.Set("Authorization", "Bearer valid")
+
+	response := httptest.NewRecorder()
+	handler.ServeHTTP(response, request)
+	if response.Code != http.StatusForbidden {
+		t.Fatalf("staff status = %d, want 403", response.Code)
+	}
+
+	auth.identity = ports.Identity{UserID: "admin-1", Role: authv1.Role_ROLE_ADMIN}
+	response = httptest.NewRecorder()
+	handler.ServeHTTP(response, request)
+	if response.Code != http.StatusNoContent {
+		t.Fatalf("admin status = %d, want 204", response.Code)
+	}
+}
+
 func TestAuthFailsClosedWhenAuthIsDown(t *testing.T) {
 	auth := &fakeAuthenticator{err: status.Error(codes.Unavailable, "down")}
 	handler := Auth(auth, http.HandlerFunc(func(http.ResponseWriter, *http.Request) {
@@ -102,5 +123,22 @@ func TestAuthFailsClosedWhenAuthIsDown(t *testing.T) {
 	handler.ServeHTTP(response, request)
 	if response.Code != http.StatusServiceUnavailable {
 		t.Fatalf("status = %d, want 503", response.Code)
+	}
+}
+
+// listProducts is public; createProduct on the same path is not (SCRUM-150).
+func TestAuthLetsOnlyTheProductSearchThroughWithoutAToken(t *testing.T) {
+	handler := Auth(&fakeAuthenticator{}, http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusNoContent) }))
+
+	response := httptest.NewRecorder()
+	handler.ServeHTTP(response, httptest.NewRequest(http.MethodGet, "/api/v1/products?q=napa", nil))
+	if response.Code != http.StatusNoContent {
+		t.Fatalf("GET status = %d, want 204", response.Code)
+	}
+
+	response = httptest.NewRecorder()
+	handler.ServeHTTP(response, httptest.NewRequest(http.MethodPost, "/api/v1/products", nil))
+	if response.Code != http.StatusUnauthorized {
+		t.Fatalf("POST status = %d, want 401", response.Code)
 	}
 }

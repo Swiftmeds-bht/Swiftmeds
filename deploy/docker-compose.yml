@@ -13,6 +13,8 @@ services:
       GATEWAY_HTTP_PORT: ${GATEWAY_HTTP_PORT:-8080}
       TRAEFIK_GRPC_TARGET: ${TRAEFIK_GRPC_TARGET:-traefik:50051}
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:3000}
+      AUTH_RATE_LIMIT: ${AUTH_RATE_LIMIT:-10}
+      AUTH_RATE_WINDOW: ${AUTH_RATE_WINDOW:-1m}
       WORKER_SHARED_SECRET: ${WORKER_SHARED_SECRET:-}
       LOG_LEVEL: ${LOG_LEVEL:-info}
     depends_on:
@@ -678,6 +680,60 @@ services:
       - traefik.http.routers.notification.entrypoints=grpc
       - traefik.http.services.notification.loadbalancer.server.port=${NOTIFICATION_GRPC_PORT:-50054}
       - traefik.http.services.notification.loadbalancer.server.scheme=h2c
+
+  # --- In-cluster sweepers (SCRUM-151) -------------------------------------------
+  # Locally, nothing else calls the gateway's internal routes (the Cloudflare
+  # Workers point at the deployed cluster), so without these, holds never expire
+  # in Compose. Each one calls its route, waits, and repeats; the script is shared
+  # with the Kubernetes CronJobs (deploy/k8s/base/sweepers.yaml). It needs
+  # WORKER_SHARED_SECRET in .env (at least 32 characters, not a placeholder): with
+  # no secret the gateway rejects every call, and the sweeper turns unhealthy, so
+  # `make up` fails loudly instead of leaving holds that never expire.
+  hold-expiry-sweeper:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    user: "70:70"
+    entrypoint: ["sh", "/opt/swiftmed/sweepers/call-internal.sh", "/api/v1/internal/expiry/sweep", "60"]
+    environment:
+      WORKER_SHARED_SECRET: ${WORKER_SHARED_SECRET:-}
+      HEALTH_FILE: /tmp/last-ok
+    volumes:
+      - ./k8s/base/sweepers:/opt/swiftmed/sweepers:ro
+    healthcheck:
+      # Healthy while a sweep succeeded in the last 3 minutes.
+      test: ["CMD-SHELL", "test -n \"$$(find /tmp/last-ok -mmin -3 2>/dev/null)\""]
+      interval: 15s
+      timeout: 3s
+      start_period: 30s
+      retries: 2
+    depends_on:
+      gateway:
+        condition: service_healthy
+      expiry:
+        condition: service_healthy
+
+  freshness-decay-sweeper:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    user: "70:70"
+    entrypoint: ["sh", "/opt/swiftmed/sweepers/call-internal.sh", "/api/v1/internal/freshness/decay", "3600"]
+    environment:
+      WORKER_SHARED_SECRET: ${WORKER_SHARED_SECRET:-}
+      HEALTH_FILE: /tmp/last-ok
+    volumes:
+      - ./k8s/base/sweepers:/opt/swiftmed/sweepers:ro
+    healthcheck:
+      # Hourly, so healthy while a decay succeeded in the last 65 minutes.
+      test: ["CMD-SHELL", "test -n \"$$(find /tmp/last-ok -mmin -65 2>/dev/null)\""]
+      interval: 30s
+      timeout: 3s
+      start_period: 30s
+      retries: 2
+    depends_on:
+      gateway:
+        condition: service_healthy
+      freshness:
+        condition: service_healthy
 
   # --- Demo data (SCRUM-66) ---------------------------------------------------
   # One-shot job, not a service: `make up` runs it after every service above is

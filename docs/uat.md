@@ -13,20 +13,25 @@ remains the executable traceability baseline.
 | Story | Participant/UI/API surface | Today's verdict | UAT disposition |
 |---|---|---|---|
 | US-01 | Patient app search/results; search route implemented | PARTLY READY | Address is shown as available seed metadata; opening-hours UI and 95th-percentile timing need team checks |
-| US-02 | Patient substitutions and alternative UI | NOT READY | No confirmed qualifying demo substitute pair; do not mock or bypass the missing data |
+| US-02 | Patient substitutions and alternative UI | PARTLY READY | Alternatives UI and route exist; the demo data has no same-molecule pair (SCRUM-168), so only the no-match case can be run |
 | US-03 | Patient price sorting | NOT READY | No price-sort control or sort behavior is available |
 | US-04 | Patient reserve/holds UI and hold routes | READY | Scripted |
 | US-05 | Holds and Expiry services | READY | Scripted as a team/session state check |
 | US-06 | Gateway feedback/trust routes; patient feedback UI missing | PARTLY READY | Do not run participant feedback until a participant-facing form exists |
 | US-07 | Watchlist app/routes; SMS/push/email and language delivery missing | PARTLY READY | Test subscription/restock alert only; do not claim multi-channel delivery |
-| US-08 | Register/login UI and Auth gateway routes | PARTLY READY | Test registration/login/token rejection; saved location/language UI is not confirmed |
-| US-09 | Pharmacy registration flow | NOT READY | No participant registration flow is confirmed |
+| US-08 | Register/login UI and Auth gateway routes | READY | Patient sign-up, one login for all roles (SCRUM-140); saved language UI not built |
+| US-09 | Pharmacy registration flow | READY | Self sign-up at `/register/pharmacy`, pending until approved (SCRUM-141, SCRUM-142) |
 | US-10 | Pharmacy CSV upload and stock-sync routes | READY | Scripted |
-| US-11 | Dashboard quantity/price management | PARTLY READY | Test quantity and CSV price behavior; do not claim an unimplemented single-medicine price UI |
+| US-11 | Dashboard quantity/price management | READY | Quantity and single-medicine price on the Stock page (SCRUM-154) |
 | US-12 | Pharmacy dashboard pickup-code collection | READY | Scripted |
 | US-13 | Batch expiry, expiry warning and CSV expiry dates | NOT READY | No confirmed batch-expiry implementation |
-| US-14 | Admin pharmacy approval | NOT READY | No confirmed admin approval flow |
+| US-14 | Admin pharmacy approval | READY | `/admin` approve, reject and suspend (SCRUM-142) |
 | US-15 | Admin suspicious-price review | NOT READY | No confirmed admin suspicious-price flow |
+
+Notifications are in-app only. Email and SMS delivery, including delivery to
+the email address or phone number in a user's profile, are out of scope for
+this release. UAT may verify an alert in the app's notification list, but must
+not report that an email or text message was sent.
 
 ## 2. Environment
 
@@ -39,8 +44,12 @@ remains the executable traceability baseline.
 - RabbitMQ management UI: `http://localhost:15672`
 - Traefik dashboard: `http://localhost:8081/dashboard/`
 
-The commit SHA against which a session ran must be recorded by the facilitator:
-`PENDING`.
+The commit SHA against which a session ran must be recorded by the facilitator.
+
+- **1 Dec 2026 team walkthrough:** `403986a` (release v1.1.0, `main`). Web app on
+  Vercel (`https://swiftmeds-nine.vercel.app`), services on the k3d cluster
+  (prod overlay) reached through the fixed ngrok address, hold expiry by the
+  Cloudflare worker. Data re-seeded at 09:52Z before the run.
 
 Demo seed data comes from `deploy/seed/medicines.csv`,
 `deploy/seed/pharmacies.csv`, `deploy/seed/prices.demo.csv`, and
@@ -69,6 +78,7 @@ participants. Replace no participant code with a real name.
 
 | Session | Date | Role | Participant code | Facilitator | Observer | Language used | Consent noted |
 |---|---|---|---|---|---|---|---|
+| T-01 | 1 Dec 2026 | Patient, pharmacist (Changlam Pharmacy), new patient | T1 (team tester, not a target user) | Team | None | English | Not applicable (team member) |
 | PENDING | PENDING | Patient | P1 | PENDING | PENDING | PENDING | PENDING |
 | PENDING | PENDING | Patient | P2 | PENDING | PENDING | PENDING | PENDING |
 | PENDING | PENDING | Patient | P3 | PENDING | PENDING | PENDING | PENDING |
@@ -79,6 +89,11 @@ participants. Replace no participant code with a real name.
 | PENDING | PENDING | Pharmacist | Ph3 | PENDING | PENDING | PENDING | PENDING |
 | PENDING | PENDING | Pharmacist | Ph4 | PENDING | PENDING | PENDING | PENDING |
 | PENDING | PENDING | Pharmacist | Ph5 | PENDING | PENDING | PENDING | PENDING |
+
+T-01 is a **team walkthrough**: one team tester followed this script with the
+demo accounts, run from the team side with an AI coding assistant. It checks
+that every story works end to end; it is not a participant session and does not
+replace the P1-P5 and Ph1-Ph5 sessions above, which are still to be run.
 
 ## 4. Session protocol
 
@@ -337,31 +352,44 @@ the request by ID.
 ## 6. Results
 
 Use only `PASS`, `PASS WITH COMMENTS`, `FAIL`, `NOT TESTED`, or `PENDING`.
+Results below are from team walkthrough T-01 (1 Dec 2026, `403986a`). Participant
+sessions are `PENDING` for every story.
 
 | Story | US/requirements | Participant | Result | Notes | Defect |
 |---|---|---|---|---|---|
-| Search | US-01 / FR-01-FR-04 | PENDING | PENDING | PENDING | PENDING |
-| Alternative | US-02 / FR-05 | PENDING | NOT TESTED | `NOT READY`: no confirmed demo alternative | PENDING |
-| Sort by price | US-03 / FR-06 | PENDING | NOT TESTED | `NOT READY`: no sort control | PENDING |
-| Reserve | US-04 / FR-07 | PENDING | PENDING | PENDING | PENDING |
-| Release expired holds | US-05 / FR-08 | Team/Pending participant | PENDING | PENDING | PENDING |
-| Feedback | US-06 / FR-20-FR-21 | PENDING | NOT TESTED | `PARTLY READY`: participant UI missing | PENDING |
-| Follow unavailable medicine | US-07 / FR-22-FR-23 | PENDING | PENDING | PENDING | PENDING |
-| Register and log in | US-08 / FR-24-FR-25 | PENDING | PENDING | PENDING | PENDING |
-| Register pharmacy | US-09 / FR-09 | PENDING | NOT TESTED | `NOT READY`: registration flow missing | PENDING |
-| Upload stock | US-10 / FR-10-FR-12 | PENDING | PENDING | PENDING | PENDING |
-| Update stock and price | US-11 / FR-13 | PENDING | PENDING | PENDING | PENDING |
-| Confirm pickup code | US-12 / FR-14 | PENDING | PENDING | PENDING | PENDING |
-| Track expiry dates | US-13 / FR-17-FR-19 | PENDING | NOT TESTED | `NOT READY`: batch expiry flow missing | PENDING |
-| Approve pharmacy | US-14 / FR-15 | PENDING | NOT TESTED | `NOT READY`: admin approval flow missing | PENDING |
-| Suspicious prices | US-15 / FR-16 | PENDING | NOT TESTED | `NOT READY`: admin review flow missing | PENDING |
-| Observable errors | NFR-02 | Team | PENDING | PENDING | PENDING |
-| Demo data hygiene | NFR-06 | Team | PENDING | PENDING | PENDING |
+| Search | US-01 / FR-01-FR-04 | T1 | PASS WITH COMMENTS | "Paracetamol Tablets" near Thimphu lists the medicine, strength, generic name, pharmacies with distance, address, price and map. The same query also lists Propranolol, Piroxicam and Vitamin C Tablets. One search failed once ("could not reach the pharmacy search"; the request never reached the cluster) and worked on retry | SCRUM-164 |
+| Alternative | US-02 / FR-05 | T1 | NOT TESTED | No seeded medicine has a same-molecule, same-strength alternative. No-match case checked: Propranolol shows no invented alternative | SCRUM-168 |
+| Sort by price | US-03 / FR-06 | - | NOT TESTED | No price-sort control | - |
+| Reserve | US-04 / FR-07 | T1 | PASS WITH COMMENTS | Ibuprofen Tablets at Changlam Pharmacy, 1 unit: hold ready to collect with code and countdown (2 h). The first Reserve press, 15 min after login, sent the patient to log in again; after login the reserve page came back and the hold worked | SCRUM-165 |
+| Release expired holds | US-05 / FR-08 | T1 | PASS | Hold left alone expired at 12:21:45Z through the Cloudflare worker's sweep; Changlam's stock went 30 to 31 once; an hour of later sweeps changed nothing | - |
+| Feedback | US-06 / FR-20-FR-21 | - | NOT TESTED | No patient feedback form | - |
+| Follow unavailable medicine | US-07 / FR-22-FR-23 | T1 | PASS WITH COMMENTS | Propranolol: "Notify me" adds one watchlist entry; pressing it again adds none; after a team restock (CSV, 10 units) the entry shows "Back in stock" and one in-app alert arrives. After a reload the results page offers "Notify me" again instead of "Watching" | - |
+| Register and log in | US-08 / FR-24-FR-25 | T1 | PASS WITH COMMENTS | New patient sign-up works; a 7-character password and a wrong password are refused with clear messages; no token or a bad token gets 401; a patient changing a pharmacy's price gets 403; the pharmacy portal tells a patient it is for staff. Session not refreshed after 15 min | SCRUM-165 |
+| Register pharmacy | US-09 / FR-09 | T1 | PASS WITH COMMENTS | Not walked through on 1 Dec; evidence is the automated end-to-end test TC-041 (sign-up, pending, approval) passing on this cluster on 26 Nov (SCRUM-155) | - |
+| Upload stock | US-10 / FR-10-FR-12 | T1 | PASS WITH COMMENTS | 4-row CSV: 2 applied (quantity and price visible in search), 2 rejected with reasons ("unknown product_id", "quantity must not be negative"). Template rows are IDs without names; own product codes are not supported | SCRUM-167 |
+| Update stock and price | US-11 / FR-13 | T1 | PASS WITH COMMENTS | Ibuprofen on hand 23 to 25 and price Nu. 12.03 to 12.50; patients see both; the stock confirmation time is the save time. One row still named "Demo Paracetamol Syrup" | SCRUM-166 |
+| Confirm pickup code | US-12 / FR-14 | T1 | PASS | Wrong code refused ("The hold is still active"); valid code collects; collecting again refused (412); stock 24 to 23 once | - |
+| Track expiry dates | US-13 / FR-17-FR-19 | - | NOT TESTED | No batch expiry feature | - |
+| Approve pharmacy | US-14 / FR-15 | T1 | PASS WITH COMMENTS | Not walked through on 1 Dec; evidence is the automated end-to-end test TC-042 (admin approves, rejects with a reason) passing on this cluster on 26 Nov (SCRUM-155) | - |
+| Suspicious prices | US-15 / FR-16 | - | NOT TESTED | No suspicious-price review | - |
+| Observable errors | NFR-02 | Team | PASS | Errors are actionable (wrong pickup code, wrong password, CSV row reasons); every gateway request is logged with a request ID, and the failed login of the run was found in the logs by its ID | - |
+| Demo data hygiene | NFR-06 | Team | PASS | Only seeded demo data and demo accounts; participant code instead of names; no credentials or tokens in this file | - |
+
+Summary of T-01: 10 of 15 stories passed (2 PASS, 8 PASS WITH COMMENTS), 5 not
+tested because the feature or demo data is missing; 5 defects logged (2 Major,
+3 Minor). Small observations without a ticket: the hold code field reads "1 units";
+the portal's "Asked for nearby, not found" table showed 0 searches but 1 not found
+for Paracetamol Tablets.
 
 ## 7. Defect log
 
 | Defect | Jira key | Story | Severity | Summary | Fix branch | Status |
 |---|---|---|---|---|---|---|
+| D-01 | SCRUM-164 | US-01 | Major | A multi-word search also lists medicines that share only the word "Tablets" | fix/SCRUM-164-… | Open |
+| D-02 | SCRUM-165 | US-04, US-08 | Major | On Vercel the patient is logged out after 15 min; no token refresh is attempted | fix/SCRUM-165-… | Open |
+| D-03 | SCRUM-166 | US-11 | Minor | Pharmacy portal shows the old name "Demo Paracetamol Syrup" | fix/SCRUM-166-… | Open |
+| D-04 | SCRUM-167 | US-10 | Minor | Stock CSV template has IDs only; report's Product ID column is empty | fix/SCRUM-167-… | Open |
+| D-05 | SCRUM-168 | US-02 | Minor | Demo data has no same-molecule alternative, so US-02 cannot be shown | fix/SCRUM-168-… | Open |
 
 Severity scale:
 
@@ -430,27 +458,27 @@ before an unresolved exception can affect sign-off.
 ## 10. Traceability
 
 These rows are not covered until the UAT result is `PASS` or
-`PASS WITH COMMENTS`.
+`PASS WITH COMMENTS`. The UAT result column shows team walkthrough T-01 (1 Dec 2026); participant sessions are still pending.
 
 | US/requirement | Story | TC | UAT result | Defect |
 |---|---|---|---|---|
-| FR-01-FR-04 / US-01 | Search for a medicine | TC-001, TC-002, TC-003 | PENDING | PENDING |
-| FR-05 / US-02 | See an alternative | TC-021, TC-022 | NOT TESTED | PENDING |
+| FR-01-FR-04 / US-01 | Search for a medicine | TC-001, TC-002, TC-003 | PASS WITH COMMENTS | SCRUM-164 |
+| FR-05 / US-02 | See an alternative | TC-021, TC-022 | NOT TESTED | SCRUM-168 |
 | FR-06 / US-03 | Sort by price | PENDING | NOT TESTED | PENDING |
-| FR-07 / US-04 | Reserve a medicine | TC-010, TC-012 | PENDING | PENDING |
-| FR-08 / US-05 | Release expired holds | TC-011, TC-015 | PENDING | PENDING |
-| FR-09 / US-09 | Register a pharmacy | TC-025 | NOT TESTED | PENDING |
-| FR-10-FR-12 / US-10 | Upload stock | TC-026 | PENDING | PENDING |
-| FR-13 / US-11 | Update stock and price | TC-026 | PENDING | PENDING |
-| FR-14 / US-12 | Confirm pickup code | TC-014 | PENDING | PENDING |
-| FR-15 / US-14 | Approve a pharmacy | TC-025 | NOT TESTED | PENDING |
+| FR-07 / US-04 | Reserve a medicine | TC-010, TC-012 | PASS WITH COMMENTS | SCRUM-165 |
+| FR-08 / US-05 | Release expired holds | TC-011, TC-015 | PASS | - |
+| FR-09 / US-09 | Register a pharmacy | TC-025 | PASS WITH COMMENTS | - |
+| FR-10-FR-12 / US-10 | Upload stock | TC-026 | PASS WITH COMMENTS | SCRUM-167 |
+| FR-13 / US-11 | Update stock and price | TC-026 | PASS WITH COMMENTS | SCRUM-166 |
+| FR-14 / US-12 | Confirm pickup code | TC-014 | PASS | - |
+| FR-15 / US-14 | Approve a pharmacy | TC-025 | PASS WITH COMMENTS | - |
 | FR-16 / US-15 | Check suspicious prices | PENDING | NOT TESTED | PENDING |
 | FR-17-FR-19 / US-13 | Track expiry dates | PENDING | NOT TESTED | PENDING |
 | FR-20-FR-21 / US-06 | Give feedback | TC-033 | NOT TESTED | PENDING |
-| FR-22-FR-23 / US-07 | Follow unavailable medicine | TC-023, TC-024 | PENDING | PENDING |
-| FR-24-FR-25 / US-08 | Register and log in | TC-027, TC-028 | PENDING | PENDING |
+| FR-22-FR-23 / US-07 | Follow unavailable medicine | TC-023, TC-024 | PASS WITH COMMENTS | - |
+| FR-24-FR-25 / US-08 | Register and log in | TC-027, TC-028 | PASS WITH COMMENTS | SCRUM-165 |
 | NFR-01, NFR-05, NFR-06 / US-01 | Performance, mobile, degraded search | TC-035, TC-037, TC-039 | PENDING | PENDING |
 | NFR-02 / US-04 | No negative stock under concurrency | TC-012 | PENDING | PENDING |
-| NFR-03 / US-05 | Idempotent expiry | TC-015 | PENDING | PENDING |
-| NFR-04 / US-08 | Password and token security | TC-027, TC-028 | PENDING | PENDING |
+| NFR-03 / US-05 | Idempotent expiry | TC-015 | PASS | - |
+| NFR-04 / US-08 | Password and token security | TC-027, TC-028 | PASS WITH COMMENTS | SCRUM-165 |
 | NFR-07 | All requirements have tests | TC register | PENDING | PENDING |

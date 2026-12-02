@@ -26,6 +26,7 @@ type routes struct {
 	notifications    ports.NotificationClient
 	profile          ports.ProfileClient
 	products         ports.ProductLookup
+	productCatalog   ports.ProductCatalog
 	pharmacyRegistry ports.PharmacyRegistryClient
 	analytics        ports.AnalyticsClient
 	inventory        ports.InventoryClient
@@ -129,7 +130,19 @@ func WithProducts(client ports.ProductLookup) RouterOption {
 	return func(r *routes) { r.products = client }
 }
 
+// WithProductCatalog adds listProducts (public name search) and createProduct
+// (admins) (SCRUM-150).
+func WithProductCatalog(client ports.ProductCatalog) RouterOption {
+	return func(r *routes) { r.productCatalog = client }
+}
+
 func NewRouter(cfg Config, logger *slog.Logger, opts ...RouterOption) http.Handler {
+	if cfg.AuthRateLimit < 1 {
+		cfg.AuthRateLimit = DefaultAuthRateLimit
+	}
+	if cfg.AuthRateWindow <= 0 {
+		cfg.AuthRateWindow = DefaultAuthRateWindow
+	}
 	var wired routes
 	for _, opt := range opts {
 		opt(&wired)
@@ -152,10 +165,11 @@ func NewRouter(cfg Config, logger *slog.Logger, opts ...RouterOption) http.Handl
 		mux.Handle("GET /api/v1/search/autocomplete", autocompleteHandler(wired.suggester, logger))
 	}
 	if wired.authRoutes != nil {
-		mux.Handle("POST /api/v1/auth/register", authHandler(wired.authRoutes, logger))
-		mux.Handle("POST /api/v1/auth/login", authHandler(wired.authRoutes, logger))
-		mux.Handle("POST /api/v1/auth/refresh", authHandler(wired.authRoutes, logger))
-		mux.Handle("POST /api/v1/auth/logout", authHandler(wired.authRoutes, logger))
+		limiter := newAuthRateLimiter(cfg.AuthRateLimit, cfg.AuthRateWindow)
+		mux.Handle("POST /api/v1/auth/register", authHandler(wired.authRoutes, logger, limiter))
+		mux.Handle("POST /api/v1/auth/login", authHandler(wired.authRoutes, logger, limiter))
+		mux.Handle("POST /api/v1/auth/refresh", authHandler(wired.authRoutes, logger, nil))
+		mux.Handle("POST /api/v1/auth/logout", authHandler(wired.authRoutes, logger, nil))
 	}
 	if wired.geo != nil {
 		mux.Handle("GET /api/v1/pharmacies/nearby", nearbyHandler(wired.geo, logger))
@@ -172,6 +186,7 @@ func NewRouter(cfg Config, logger *slog.Logger, opts ...RouterOption) http.Handl
 	}
 	if wired.inventory != nil {
 		mux.Handle("GET /api/v1/pharmacies/{pharmacyId}/stock", stockHandler(wired.inventory, logger))
+		mux.Handle("GET /api/v1/pharmacies/{pharmacyId}/stock/{productId}", stockHandler(wired.inventory, logger))
 		mux.Handle("PUT /api/v1/pharmacies/{pharmacyId}/stock/{productId}", stockHandler(wired.inventory, logger))
 	}
 	if wired.pricing != nil {
@@ -191,6 +206,7 @@ func NewRouter(cfg Config, logger *slog.Logger, opts ...RouterOption) http.Handl
 	}
 	if wired.feedback != nil {
 		mux.Handle("POST /api/v1/holds/{holdId}/feedback", feedbackHandler(wired.feedback, logger))
+		mux.Handle("GET /api/v1/pharmacies/{pharmacyId}/feedback", pharmacyFeedbackHandler(wired.feedback, logger))
 	}
 	if wired.notifications != nil {
 		mux.Handle("GET /api/v1/notifications", notificationsHandler(wired.notifications, logger))
@@ -199,6 +215,10 @@ func NewRouter(cfg Config, logger *slog.Logger, opts ...RouterOption) http.Handl
 	if wired.products != nil {
 		mux.Handle("GET /api/v1/products/{productId}", productHandler(wired.products, logger))
 	}
+	if wired.productCatalog != nil {
+		mux.Handle("GET /api/v1/products", listProductsHandler(wired.productCatalog, logger))
+		mux.Handle("POST /api/v1/products", createProductHandler(wired.productCatalog, logger))
+	}
 	if wired.pharmacyRegistry != nil {
 		mux.Handle("GET /api/v1/pharmacies/{pharmacyId}", pharmacyHandler(wired.pharmacyRegistry, logger))
 	}
@@ -206,6 +226,7 @@ func NewRouter(cfg Config, logger *slog.Logger, opts ...RouterOption) http.Handl
 		mux.Handle("POST /api/v1/pharmacies", registerPharmacyHandler(wired.onboarding, wired.linker, logger))
 		mux.Handle("GET /api/v1/pharmacies", listPharmaciesHandler(wired.onboarding, logger))
 		mux.Handle("PUT /api/v1/pharmacies/{pharmacyId}/verification", verificationHandler(wired.onboarding, wired.locations, logger))
+		mux.Handle("PUT /api/v1/pharmacies/{pharmacyId}", updatePharmacyHandler(wired.onboarding, wired.locations, logger))
 	}
 	if wired.profile != nil {
 		mux.Handle("GET "+ProfilePath, profileHandler(wired.profile, logger))
@@ -217,6 +238,10 @@ func NewRouter(cfg Config, logger *slog.Logger, opts ...RouterOption) http.Handl
 		mux.Handle(
 			"GET /api/v1/pharmacies/me/analytics/unmet-demand",
 			unmetDemandHandler(wired.analytics, wired.pharmacyRegistry, logger))
+	}
+	if wired.analytics != nil {
+		mux.Handle("GET /api/v1/pharmacies/{pharmacyId}/stats", pharmacyStatsHandler(wired.analytics, logger))
+		mux.Handle("GET /api/v1/analytics/unmet-demand", adminUnmetDemandHandler(wired.analytics, logger))
 	}
 
 	// The first middleware is the outermost. Recover sits inside Logging so a

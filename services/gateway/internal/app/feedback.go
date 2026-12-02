@@ -38,3 +38,34 @@ func feedbackHandler(client ports.FeedbackClient, logger *slog.Logger) http.Hand
 		writeProtoStatus(w, http.StatusCreated, resp.GetFeedback())
 	}
 }
+
+// pharmacyFeedbackHandler serves GET /api/v1/pharmacies/{pharmacyId}/feedback
+// (SCRUM-152): one page of what patients said after collecting at the
+// pharmacy, newest first, so the pharmacy can act on it. Like the dashboard's
+// other pharmacy routes, only the pharmacy's own staff and admins may read it
+// (ownPharmacy), and a page holds at most 100 items. Feedback returns no
+// patient IDs, so none reach the pharmacy.
+func pharmacyFeedbackHandler(client ports.FeedbackClient, logger *slog.Logger) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		identity := identityFrom(r)
+		if !ownPharmacy(w, r, identity) {
+			return
+		}
+		page, ok := pageRequest(r)
+		if !ok {
+			writeError(w, http.StatusBadRequest, "invalid feedback list parameters")
+			return
+		}
+		ctx, cancel := callContext(r)
+		defer cancel()
+		resp, err := client.ListPharmacyFeedback(ctx, &feedbackv1.ListPharmacyFeedbackRequest{
+			PharmacyId: r.PathValue("pharmacyId"),
+			Page:       page,
+		})
+		if err != nil {
+			writeDownstreamError(w, logger, r, err)
+			return
+		}
+		writeProtoStatus(w, http.StatusOK, resp)
+	}
+}

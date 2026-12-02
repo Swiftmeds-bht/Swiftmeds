@@ -14,8 +14,10 @@ Holds to expire each one.
 | `GetHoldDuration` | How long a new hold lasts (`EXPIRY_HOLD_DURATION`, same for every pharmacy and product for now). |
 
 Over HTTP the sweep is `POST /api/v1/internal/expiry/sweep` on the gateway
-(see [`docs/api/openapi.yaml`](../../docs/api/openapi.yaml)); the Cloudflare hold-expiry worker
-calls it on a schedule with the shared worker secret.
+(see [`docs/api/openapi.yaml`](../../docs/api/openapi.yaml)). Every minute the `hold-expiry-sweep`
+CronJob (Kubernetes) or the `hold-expiry-sweeper` service (Docker Compose) calls it inside the
+cluster with the shared worker secret; the Cloudflare hold-expiry Worker may call it too, from
+outside. See "How the sweeps run" in [`docs/deployment.md`](../../docs/deployment.md) (SCRUM-151).
 
 ## How it works
 

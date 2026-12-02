@@ -9,6 +9,10 @@ gateway and services, with no mocks.
 |---|---|---|
 | [reserve_and_collect.cy.js](cypress/e2e/reserve_and_collect.cy.js) | Reserving gives a pickup code and reserves the stock; the pharmacist collects with the right code; a wrong code is refused; cancelling gives the stock back | TC-010, TC-014, TC-016 |
 | [rejected_and_expired.cy.js](cypress/e2e/rejected_and_expired.cy.js) | Rejected when the stock ran out after the search; expired when not collected in time, with the stock released and the hold gone from the pharmacist's list | TC-031, TC-011, TC-015 |
+| [accessibility_mobile.cy.js](cypress/e2e/accessibility_mobile.cy.js) | axe WCAG 2.1 AA checks (including contrast), keyboard skip link, phone-width overflow, patient and dashboard pages | SCRUM-79 |
+
+SCRUM-79 browser run status and manual device results are recorded in
+[accessibility-mobile-summary.md](accessibility-mobile-summary.md).
 
 ## Run
 
@@ -34,7 +38,10 @@ sweep is given, so the test must really wait for a hold to run out.
 second holds. Against a stack started with `make up` (2-hour holds) the expiry
 test is skipped and the others run. The test runs the sweep itself through the
 gateway (`POST /api/v1/internal/expiry/sweep` with `WORKER_SHARED_SECRET`), as
-the Cloudflare Worker would.
+the Cloudflare Worker would. The stack's own `hold-expiry-sweeper` (SCRUM-151)
+may expire the hold first during the wait; the test takes its stock snapshot
+while the hold is still active, so it passes either way.
+`scripts/expiry-smoke-test.sh` is the check that the sweeper alone expires it.
 
 ### Why Cypress talks to localhost
 

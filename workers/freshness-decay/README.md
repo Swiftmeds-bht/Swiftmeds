@@ -1,5 +1,11 @@
 # Freshness decay Worker
 
+> **Off-cluster option (SCRUM-151).** The same call also runs inside the cluster: the
+> `freshness-decay` CronJob in Kubernetes and the `freshness-decay-sweeper` service in Docker Compose. They do
+> not depend on the public tunnel URL, so this Worker is no longer the only thing
+> keeping the data correct. Running both is safe. See "How the sweeps run" in
+> [`docs/deployment.md`](../../docs/deployment.md).
+
 A Cloudflare Worker that runs every hour (`0 * * * *`, UTC). It calls the
 gateway, and the gateway asks the Freshness service to recompute every stored
 stock confidence. Stock that has not been confirmed recently drops from HIGH to

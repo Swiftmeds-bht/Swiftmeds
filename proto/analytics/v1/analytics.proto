@@ -11,6 +11,7 @@ option go_package = "github.com/Swiftmeds-bht/Swiftmeds/proto/gen/go/analytics/v
 service AnalyticsService {
   // Medicines people searched for and could not find, most-searched first.
   rpc GetUnmetDemand(GetUnmetDemandRequest) returns (GetUnmetDemandResponse);
+  // Hold and feedback counts for one pharmacy over a time range.
   rpc GetPharmacyStats(GetPharmacyStatsRequest) returns (GetPharmacyStatsResponse);
 }
 
@@ -42,10 +43,23 @@ message GetPharmacyStatsRequest {
   TimeRange range = 2;
 }
 
+// Every count is of events that happened inside the range (from inclusive, to exclusive).
 message GetPharmacyStatsResponse {
+  // hold.requested events.
   int32 holds_requested = 1;
+  // hold.confirmed events: stock was reserved and a pickup code issued.
   int32 holds_confirmed = 2;
+  // stock.unavailable events: the pharmacy did not have the stock.
   int32 holds_unavailable = 3;
+  // feedback.submitted events.
   int32 feedback_count = 4;
+  // feedback.submitted events where the patient said the medicine was in stock.
   int32 feedback_in_stock_count = 5;
+  // hold.collected events.
+  int32 holds_collected = 6;
+  // hold.expired events.
+  int32 holds_expired = 7;
+  // Mean of the ratings given (1 to 5); feedback without a rating is left out.
+  // Zero when there are no ratings.
+  double average_rating = 8;
 }

@@ -21,3 +21,9 @@ type UserRepository interface {
 	// return domain.ErrUserNotFound, ErrAdminLink or ErrAlreadyLinked.
 	LinkPharmacy(ctx context.Context, userID, pharmacyID string) (domain.User, error)
 }
+
+type PasswordRepository interface {
+	ChangePassword(context.Context, string, string, string) error
+	CreatePasswordReset(context.Context, string, string, time.Time) error
+	ConsumePasswordReset(context.Context, string, string) error
+}

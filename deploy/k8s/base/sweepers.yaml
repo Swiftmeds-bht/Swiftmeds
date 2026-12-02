@@ -1,0 +1,120 @@
+# In-cluster sweepers (SCRUM-151). Hold expiry and freshness decay used to run
+# only from the Cloudflare Workers, which call the gateway through the quick
+# tunnel; its URL changes on every restart, and in Sprint 6 the Workers called a
+# dead URL for days, so expired holds stayed ACTIVE with their stock reserved.
+# These CronJobs call the same gateway routes from inside the cluster, through
+# the gateway Service, with the same shared secret. The Workers stay as the
+# off-cluster option: both may run, because every sweep and decay is safe to
+# repeat (services/expiry/README.md, services/freshness/README.md).
+#
+# Run one now:   kubectl -n swiftmed create job sweep-now --from=cronjob/hold-expiry-sweep
+# Last results:  kubectl -n swiftmed get jobs -l app.kubernetes.io/part-of=swiftmed-sweepers
+# Logs:          kubectl -n swiftmed logs -l app.kubernetes.io/name=hold-expiry-sweep --tail=20
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: hold-expiry-sweep
+  labels:
+    app.kubernetes.io/name: hold-expiry-sweep
+    app.kubernetes.io/part-of: swiftmed-sweepers
+spec:
+  schedule: "* * * * *"
+  # A slow sweep is never doubled up, and a missed minute is skipped, not queued:
+  # the next sweep expires everything that is due anyway.
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 50
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      # No pod retries: the script retries the call itself, and the next run is a minute away.
+      backoffLimit: 0
+      activeDeadlineSeconds: 55
+      ttlSecondsAfterFinished: 600
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: hold-expiry-sweep
+            app.kubernetes.io/part-of: swiftmed-sweepers
+            swiftmed/gateway-client: "true"
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 70
+            runAsGroup: 70
+            seccompProfile: {type: RuntimeDefault}
+          containers:
+            - name: sweep
+              # The seed image (postgres:16-alpine) has busybox wget; no extra image to build.
+              image: ghcr.io/swiftmeds-bht/seed
+              command: ["sh", "/opt/swiftmed/sweepers/call-internal.sh", "/api/v1/internal/expiry/sweep"]
+              env:
+                - name: WORKER_SHARED_SECRET
+                  valueFrom: {secretKeyRef: {name: swiftmed-secrets, key: WORKER_SHARED_SECRET}}
+              resources:
+                requests: {cpu: 10m, memory: 16Mi}
+                limits: {cpu: 100m, memory: 32Mi}
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities: {drop: [ALL]}
+              volumeMounts:
+                - {name: sweepers, mountPath: /opt/swiftmed/sweepers, readOnly: true}
+          volumes:
+            - name: sweepers
+              configMap: {name: swiftmed-sweepers}
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: freshness-decay
+  labels:
+    app.kubernetes.io/name: freshness-decay
+    app.kubernetes.io/part-of: swiftmed-sweepers
+spec:
+  # On the hour, like workers/freshness-decay.
+  schedule: "0 * * * *"
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 300
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 300
+      ttlSecondsAfterFinished: 3600
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: freshness-decay
+            app.kubernetes.io/part-of: swiftmed-sweepers
+            swiftmed/gateway-client: "true"
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 70
+            runAsGroup: 70
+            seccompProfile: {type: RuntimeDefault}
+          containers:
+            - name: decay
+              image: ghcr.io/swiftmeds-bht/seed
+              command: ["sh", "/opt/swiftmed/sweepers/call-internal.sh", "/api/v1/internal/freshness/decay"]
+              env:
+                - name: WORKER_SHARED_SECRET
+                  valueFrom: {secretKeyRef: {name: swiftmed-secrets, key: WORKER_SHARED_SECRET}}
+              resources:
+                requests: {cpu: 10m, memory: 16Mi}
+                limits: {cpu: 100m, memory: 32Mi}
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities: {drop: [ALL]}
+              volumeMounts:
+                - {name: sweepers, mountPath: /opt/swiftmed/sweepers, readOnly: true}
+          volumes:
+            - name: sweepers
+              configMap: {name: swiftmed-sweepers}

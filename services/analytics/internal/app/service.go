@@ -30,6 +30,9 @@ func (s *Service) RecordSearch(ctx context.Context, e domain.SearchRecorded) err
 	if e.ProductID == "" {
 		return domain.ErrMissingProduct
 	}
+	if e.OccurredAt.IsZero() {
+		e.OccurredAt = s.now()
+	}
 	return s.repo.StoreSearchRecorded(ctx, e)
 }
 
@@ -54,6 +57,49 @@ func (s *Service) RecordStockUnavailable(ctx context.Context, e domain.StockUnav
 		e.OccurredAt = s.now()
 	}
 	return s.repo.StoreStockUnavailable(ctx, e)
+}
+
+// RecordHoldEvent stores one hold lifecycle event for the pharmacy's stats.
+func (s *Service) RecordHoldEvent(ctx context.Context, e domain.HoldEvent) error {
+	if !e.Kind.Valid() {
+		return domain.ErrUnknownHoldKind
+	}
+	if e.PharmacyID == "" {
+		return domain.ErrMissingPharmacy
+	}
+	if e.ProductID == "" {
+		return domain.ErrMissingProduct
+	}
+	if e.OccurredAt.IsZero() {
+		e.OccurredAt = s.now()
+	}
+	return s.repo.StoreHoldEvent(ctx, e)
+}
+
+// RecordFeedback stores one feedback.submitted event for the pharmacy's stats.
+func (s *Service) RecordFeedback(ctx context.Context, e domain.FeedbackSubmitted) error {
+	if e.PharmacyID == "" {
+		return domain.ErrMissingPharmacy
+	}
+	if e.ProductID == "" {
+		return domain.ErrMissingProduct
+	}
+	if e.Rating < 0 || e.Rating > domain.MaxRating {
+		return domain.ErrInvalidRating
+	}
+	if e.OccurredAt.IsZero() {
+		e.OccurredAt = s.now()
+	}
+	return s.repo.StoreFeedbackSubmitted(ctx, e)
+}
+
+// GetPharmacyStats counts one pharmacy's hold and feedback events in [From, To).
+func (s *Service) GetPharmacyStats(ctx context.Context, q domain.StatsQuery) (domain.PharmacyStats, error) {
+	q.PharmacyID = strings.TrimSpace(q.PharmacyID)
+	if err := q.Validate(); err != nil {
+		return domain.PharmacyStats{}, err
+	}
+	return s.repo.PharmacyStats(ctx, q)
 }
 
 func (s *Service) GetUnmetDemand(ctx context.Context, q domain.DemandQuery) ([]domain.DemandItem, error) {

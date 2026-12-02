@@ -21,12 +21,78 @@ import (
 const (
 	defaultAccessTTL  = 15 * time.Minute
 	defaultRefreshTTL = 30 * 24 * time.Hour
+	passwordResetTTL  = time.Hour
 )
 
 type TokenPair struct {
 	AccessToken          string
 	RefreshToken         string
 	AccessTokenExpiresAt time.Time
+}
+
+// CreatePasswordResetToken is reserved for the admin-only gateway path while
+// the notification service has no email delivery integration.
+func (s *Service) CreatePasswordResetToken(ctx context.Context, userID string) (string, time.Time, error) {
+	if userID == "" {
+		return "", time.Time{}, domain.ErrUserNotFound
+	}
+	if _, err := s.repo.FindUserByID(ctx, userID); err != nil {
+		return "", time.Time{}, err
+	}
+	raw := make([]byte, 32)
+	if _, err := rand.Read(raw); err != nil {
+		return "", time.Time{}, fmt.Errorf("generate reset token: %w", err)
+	}
+	token := base64.RawURLEncoding.EncodeToString(raw)
+	expiresAt := s.now().Add(passwordResetTTL)
+	repo, ok := s.repo.(ports.PasswordRepository)
+	if !ok {
+		return "", time.Time{}, errors.New("password reset storage unavailable")
+	}
+	if err := repo.CreatePasswordReset(ctx, hashToken(token), userID, expiresAt); err != nil {
+		return "", time.Time{}, err
+	}
+	return token, expiresAt, nil
+}
+
+func (s *Service) ResetPassword(ctx context.Context, token, newPassword string) error {
+	if len(newPassword) < domain.MinPasswordLength || len(newPassword) > domain.MaxPasswordLength {
+		return domain.ErrInvalidPassword
+	}
+	hash, err := bcrypt.GenerateFromPassword([]byte(newPassword), bcrypt.DefaultCost)
+	if err != nil {
+		return fmt.Errorf("hash password: %w", err)
+	}
+	repo, ok := s.repo.(ports.PasswordRepository)
+	if !ok {
+		return errors.New("password reset storage unavailable")
+	}
+	if err := repo.ConsumePasswordReset(ctx, hashToken(token), string(hash)); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (s *Service) ChangePassword(ctx context.Context, userID, currentPassword, newPassword string) error {
+	if len(newPassword) < domain.MinPasswordLength || len(newPassword) > domain.MaxPasswordLength {
+		return domain.ErrInvalidPassword
+	}
+	user, err := s.repo.FindUserByID(ctx, userID)
+	if err != nil {
+		return err
+	}
+	if bcrypt.CompareHashAndPassword([]byte(user.PasswordHash), []byte(currentPassword)) != nil {
+		return domain.ErrInvalidCredentials
+	}
+	hash, err := bcrypt.GenerateFromPassword([]byte(newPassword), bcrypt.DefaultCost)
+	if err != nil {
+		return fmt.Errorf("hash password: %w", err)
+	}
+	repo, ok := s.repo.(ports.PasswordRepository)
+	if !ok {
+		return errors.New("password change storage unavailable")
+	}
+	return repo.ChangePassword(ctx, userID, string(hash), user.PasswordHash)
 }
 
 type Service struct {

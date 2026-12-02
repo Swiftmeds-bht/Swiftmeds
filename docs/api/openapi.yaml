@@ -188,7 +188,7 @@ paths:
       tags: [Auth]
       operationId: register
       summary: Create a patient or pharmacy-staff account
-      description: Admins cannot self-register. The password must be 8 to 72 bytes (bcrypt's limit).
+      description: Admins cannot self-register. The password must be 8 to 72 bytes (bcrypt's limit). Registration is limited per client IP; the default is 10 requests per minute and can be changed with `AUTH_RATE_LIMIT` and `AUTH_RATE_WINDOW` on the gateway.
       security: []
       x-status: implemented
       x-grpc: swiftmed.auth.v1.AuthService/Register
@@ -218,6 +218,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
         default:
           $ref: "#/components/responses/ServerError"
   /api/v1/auth/login:
@@ -225,6 +227,7 @@ paths:
       tags: [Auth]
       operationId: login
       summary: Sign in with email and password
+      description: Limited per client IP and normalized email; the default is 10 requests per minute. The gateway settings `AUTH_RATE_LIMIT` and `AUTH_RATE_WINDOW` configure the fixed window. A limited response includes `Retry-After` in seconds.
       security: []
       x-status: implemented
       x-grpc: swiftmed.auth.v1.AuthService/Login
@@ -250,6 +253,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
         default:
           $ref: "#/components/responses/ServerError"
   /api/v1/auth/refresh:
@@ -309,6 +314,57 @@ paths:
           $ref: "#/components/responses/BadRequest"
         default:
           $ref: "#/components/responses/ServerError"
+  /api/v1/auth/change-password:
+    post:
+      tags: [Auth]
+      operationId: changePassword
+      summary: Change the signed-in account password
+      description: Requires the current password. Revokes all refresh tokens for the account.
+      security:
+        - bearerAuth: []
+      x-status: planned
+      x-grpc: swiftmed.auth.v1.AuthService/ChangePassword
+      x-roles: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [currentPassword, newPassword]
+              properties:
+                currentPassword: { type: string, format: password }
+                newPassword: { type: string, format: password, minLength: 8, maxLength: 72 }
+      responses:
+        "204": { description: "Password changed; refresh tokens revoked." }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { description: Current password is wrong. }
+        default: { $ref: "#/components/responses/ServerError" }
+  /api/v1/auth/password-reset:
+    post:
+      tags: [Auth]
+      operationId: resetPassword
+      summary: Set a new password using a one-time reset token
+      description: Tokens are issued through the admin-only path until Notification email delivery is available. Tokens expire after one hour and are single-use.
+      security: []
+      x-status: planned
+      x-grpc: swiftmed.auth.v1.AuthService/ResetPassword
+      x-roles: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [resetToken, newPassword]
+              properties:
+                resetToken: { type: string }
+                newPassword: { type: string, format: password, minLength: 8, maxLength: 72 }
+      responses:
+        "204": { description: "Password changed; token consumed and refresh tokens revoked." }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { description: "Reset token is invalid, expired, or already used." }
+        default: { $ref: "#/components/responses/ServerError" }
   /api/v1/products:
     get:
       tags: [Catalog]
@@ -317,8 +373,9 @@ paths:
       description: |
         Matches brand and generic names, ignoring case, by prefix and by close spelling.
         Best match first. Pharmacy staff use it to find the product ID for a stock update.
+        Controlled medicines are never listed.
       security: []
-      x-status: planned
+      x-status: implemented
       x-grpc: swiftmed.catalog.v1.CatalogService/ResolveName
       x-roles: []
       parameters:
@@ -336,6 +393,8 @@ paths:
           schema:
             type: integer
             minimum: 1
+            maximum: 100
+            default: 20
       responses:
         "200":
           description: Matching products, best match first. The list is empty when nothing matches.
@@ -351,8 +410,12 @@ paths:
       tags: [Catalog]
       operationId: createProduct
       summary: Add a medicine to the catalogue
-      description: For administrators and seed data only.
-      x-status: planned
+      description: |
+        For administrators only, so that a pharmacy can stock a medicine that is not
+        in the seed data. The strength is stored lower case without spaces. Products
+        with the same `moleculeId` and strength are substitutes for each other.
+        A field Catalog refuses answers 400 with the field named in `error`.
+      x-status: implemented
       x-grpc: swiftmed.catalog.v1.CatalogService/CreateProduct
       x-roles: [ROLE_ADMIN]
       requestBody:
@@ -364,6 +427,11 @@ paths:
       responses:
         "201":
           description: The product was created.
+          headers:
+            Location:
+              description: "`/api/v1/products/{productId}` of the new product."
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -788,6 +856,45 @@ paths:
           $ref: "#/components/responses/NotFound"
         default:
           $ref: "#/components/responses/ServerError"
+    put:
+      tags: [Pharmacies]
+      operationId: updatePharmacy
+      summary: Update your pharmacy details and opening hours
+      description: Pharmacy staff may update only their own pharmacy. Editing a rejected pharmacy resubmits it as pending. Moving a verified pharmacy updates Geo.
+      x-status: implemented
+      x-grpc: swiftmed.pharmacyregistry.v1.PharmacyRegistryService/UpdatePharmacy
+      x-roles: [ROLE_PHARMACY_STAFF]
+      parameters:
+        - $ref: "#/components/parameters/PharmacyId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdatePharmacyRequest"
+      responses:
+        "200":
+          description: Updated pharmacy details.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Pharmacy"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "502":
+          description: Details were saved but Geo could not be updated; send the same request again.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        default:
+          $ref: "#/components/responses/ServerError"
   /api/v1/pharmacies/{pharmacyId}/verification:
     put:
       tags: [Pharmacies]
@@ -802,7 +909,9 @@ paths:
         Sending the status the pharmacy already has changes nothing in the registry
         and only updates the map again, so a 502 can be retried as is (SCRUM-141).
 
-        Allowed changes: pending to verified or rejected, verified to suspended.
+        Allowed changes: pending to verified or rejected, verified to suspended,
+        and suspended to verified (reinstate). Rejected pharmacies are resubmitted
+        as pending when staff update their details.
         Any other change is a 400.
       x-status: implemented
       x-grpc: swiftmed.pharmacyregistry.v1.PharmacyRegistryService/SetVerificationStatus
@@ -845,7 +954,13 @@ paths:
       tags: [Analytics]
       operationId: getPharmacyStats
       summary: Hold and feedback counts for a pharmacy
-      x-status: planned
+      description: |
+        Counts the pharmacy's hold and feedback events between `from` (inclusive)
+        and `to` (exclusive). `to` defaults to now and `from` to 30 days before `to`.
+        Pharmacy staff may ask only for their own pharmacy; admins for any.
+        Analytics builds the counts from events, so a change shows up a moment
+        after it happens.
+      x-status: implemented
       x-grpc: swiftmed.analytics.v1.AnalyticsService/GetPharmacyStats
       x-roles: [ROLE_PHARMACY_STAFF, ROLE_ADMIN]
       parameters:
@@ -872,7 +987,13 @@ paths:
       tags: [Feedback]
       operationId: listPharmacyFeedback
       summary: List the feedback patients left about a pharmacy
-      x-status: planned
+      description: |
+        What patients said after collecting at the pharmacy, newest first, so the
+        pharmacy can act on it. Only the pharmacy's own staff and admins (the token's
+        pharmacy must be `pharmacyId`). No patient IDs are returned. A page holds 20
+        items by default and at most 100; pass `page.nextPageToken` as `pageToken`
+        for the next page.
+      x-status: implemented
       x-grpc: swiftmed.feedback.v1.FeedbackService/ListPharmacyFeedback
       x-roles: [ROLE_PHARMACY_STAFF, ROLE_ADMIN]
       parameters:
@@ -927,7 +1048,10 @@ paths:
       tags: [Stock]
       operationId: getStock
       summary: Get the stock of one medicine at a pharmacy
-      x-status: planned
+      description: |
+        The caller must be staff (or an admin) of the pharmacy in the path. 404 when
+        the pharmacy has no stock record for the medicine.
+      x-status: implemented
       x-grpc: swiftmed.inventory.v1.InventoryService/GetStock
       x-roles: [ROLE_PHARMACY_STAFF, ROLE_ADMIN]
       parameters:
@@ -1599,7 +1723,7 @@ paths:
       tags: [Notifications]
       operationId: listNotifications
       summary: List the signed-in user's notifications
-      x-status: planned
+      x-status: implemented
       x-grpc: swiftmed.notification.v1.NotificationService/ListNotifications
       x-roles: [ROLE_PATIENT, ROLE_PHARMACY_STAFF]
       parameters:
@@ -1682,8 +1806,11 @@ paths:
       tags: [Analytics]
       operationId: getUnmetDemand
       summary: Medicines people searched for and could not find
-      description: Most-searched first.
-      x-status: planned
+      description: |
+        Most unmet searches first, for admins. `to` defaults to now and `from`
+        to 7 days before `to`. Pharmacy staff use
+        `/api/v1/pharmacies/me/analytics/unmet-demand` for their own area instead.
+      x-status: implemented
       x-grpc: swiftmed.analytics.v1.AnalyticsService/GetUnmetDemand
       x-roles: [ROLE_ADMIN]
       parameters:
@@ -1700,6 +1827,8 @@ paths:
           schema:
             type: integer
             minimum: 1
+            maximum: 100
+            default: 10
       responses:
         "200":
           description: The unmet demand.
@@ -1904,6 +2033,22 @@ components:
         type: string
         format: date-time
   responses:
+    TooManyRequests:
+      description: The client IP (or, for login, email) exceeded the authentication attempt limit.
+      headers:
+        Retry-After:
+          description: Seconds until the limiting window resets.
+          schema:
+            type: integer
+            minimum: 1
+        X-Request-ID:
+          $ref: "#/components/headers/XRequestId"
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          example:
+            error: too many authentication attempts; try again later
     BadRequest:
       description: The request is not valid (gRPC `INVALID_ARGUMENT`). The message says what to fix.
       headers:
@@ -2304,6 +2449,10 @@ components:
         verifiedAt:
           type: string
           format: date-time
+        hours:
+          type: array
+          items:
+            $ref: "#/components/schemas/OpeningHours"
     RegisterPharmacyRequest:
       type: object
       required: [name, licenseNumber, phone, address, dzongkhag, location]
@@ -2320,6 +2469,27 @@ components:
           type: string
         location:
           $ref: "#/components/schemas/GeoPoint"
+    UpdatePharmacyRequest:
+      type: object
+      required: [name, phone, address, dzongkhag, location, hours]
+      properties:
+        name: { type: string }
+        phone: { type: string }
+        address: { type: string }
+        dzongkhag: { type: string }
+        location:
+          $ref: "#/components/schemas/GeoPoint"
+        hours:
+          type: array
+          items:
+            $ref: "#/components/schemas/OpeningHours"
+    OpeningHours:
+      type: object
+      required: [day, opensAt, closesAt]
+      properties:
+        day: { type: integer, minimum: 0, maximum: 6 }
+        opensAt: { type: string, pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$' }
+        closesAt: { type: string, pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$' }
     PharmacyList:
       type: object
       properties:
@@ -2796,22 +2966,41 @@ components:
             $ref: "#/components/schemas/UnmetDemandItem"
     PharmacyStats:
       type: object
+      description: |
+        Counts of events in the time range. A count of zero is left out of the
+        JSON (proto3), so read a missing field as 0.
       properties:
         holdsRequested:
           type: integer
           format: int32
+          description: Holds patients asked for.
         holdsConfirmed:
           type: integer
           format: int32
+          description: Holds that got stock reserved and a pickup code.
         holdsUnavailable:
           type: integer
           format: int32
+          description: Holds the pharmacy did not have the stock for.
+        holdsCollected:
+          type: integer
+          format: int32
+          description: Holds the patient collected.
+        holdsExpired:
+          type: integer
+          format: int32
+          description: Holds that ran out of time before collection.
         feedbackCount:
           type: integer
           format: int32
         feedbackInStockCount:
           type: integer
           format: int32
+          description: Feedback saying the medicine was in stock.
+        averageRating:
+          type: number
+          format: double
+          description: Mean of the ratings given (1 to 5); 0 when there are none.
     AsOfRequest:
       type: object
       required: [asOf]

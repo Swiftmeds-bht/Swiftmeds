@@ -64,7 +64,7 @@ flowchart TB
         inventory["inventory"]
         stockSync["stock-sync"]
         substitution["substitution"]
-        analytics["analytics<br/>(scaffold)"]
+        analytics["analytics"]
     end
 
     subgraph discovery["Discovery"]
@@ -108,7 +108,7 @@ flowchart TB
     reservations --- postgres
 
     classDef planned stroke-dasharray: 5 5
-    class notification,analytics planned
+    class notification planned
 ```
 
 The browser never talks to the gateway directly: the web app's server code
@@ -124,7 +124,7 @@ yet, and the service is not in Compose.
 
 | Service | gRPC port | Database | Calls (through Traefik) | Events |
 |---|---|---|---|---|
-| gateway | 8080 (HTTP) | none | auth, search, geo, substitution, holds, watchlist, feedback, freshness, expiry | none |
+| gateway | 8080 (HTTP) | none | auth, search, geo, substitution, holds, watchlist, feedback, freshness, expiry, analytics | none |
 | auth | 50051 | `auth_db` | none | none |
 | user-profile | 50052 | `user_profile_db` | none | none |
 | pharmacy-registry | 50053 | `pharmacy_registry_db` | none | none |
@@ -133,13 +133,13 @@ yet, and the service is not in Compose.
 | inventory | 50056 | `inventory_db` | none | consumes `hold.requested`; publishes `stock.reserved`, `stock.unavailable`, `stock.increased` |
 | stock-sync | 50057 | `stock_sync_db` | catalog, inventory, pricing | none |
 | substitution | 50058 | none in Compose (`substitution_db` reserved) | catalog | none |
-| analytics | 50059 | `analytics_db` (reserved) | scaffold | planned consumer of saga events |
+| analytics | 50059 | `analytics_db` | catalog, pharmacy-registry | consumes `search.recorded`, `stock.unavailable`, `hold.requested`, `hold.confirmed`, `hold.collected`, `hold.expired`, `feedback.submitted` |
 | search | 50060 | none | catalog, geo, inventory, freshness, pricing, trust, pharmacy-registry, ranking, substitution | none |
 | ranking | 50061 | none (pure scoring) | none | none |
 | geo | 50062 | `geo_db` | none | none |
 | pricing | 50063 | `pricing_db` | none | none |
 | watchlist | 50064 | `watchlist_db` | geo | consumes `stock.increased` |
-| holds | 50065 | `holds_db` | inventory (`ReleaseReservation`, `CommitReservation`) | publishes `hold.requested`, `hold.confirmed`; consumes `stock.reserved`, `stock.unavailable` |
+| holds | 50065 | `holds_db` | inventory (`ReleaseReservation`, `CommitReservation`) | publishes `hold.requested`, `hold.confirmed`, `hold.collected`, `hold.expired`, `hold.rejected`; consumes `stock.reserved`, `stock.unavailable` |
 | expiry | 50066 | `expiry_db` | holds (`ExpireHold`) | consumes `hold.confirmed` |
 | feedback | 50067 | `feedback_db` | holds | publishes `feedback.submitted` |
 | trust | 50068 | `trust_db` | none | consumes `feedback.submitted` |

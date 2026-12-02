@@ -8,6 +8,7 @@
     "open": "cypress open"
   },
   "devDependencies": {
+    "axe-core": "4.14.0",
     "cypress": "16.2.1"
   },
   "engines": {

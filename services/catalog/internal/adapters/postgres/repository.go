@@ -68,16 +68,32 @@ func (r *Repository) SearchByName(
 		limit = 100
 	}
 
-	rows, err := r.db.Query(ctx, productSelect+`
-		WHERE NOT p.controlled
-		  AND (
+	// A name or ingredient that starts with the query wins. Trigram similarity
+	// is only the fallback for typos ("Paracetmol"); used together, a query like
+	// "Paracetamol Tablets" also matched "Propranolol Tablets" through the shared
+	// word (SCRUM-164).
+	products, err := r.searchWhere(ctx, prefixMatch, query, limit)
+	if err != nil || len(products) > 0 {
+		return products, err
+	}
+	return r.searchWhere(ctx, fuzzyMatch, query, limit)
+}
+
+const (
+	prefixMatch = `(
 		       lower(p.brand_name) LIKE lower($1) || '%'
 		    OR lower(p.generic_name) LIKE lower($1) || '%'
-		    OR lower(m.molecule_name) LIKE lower($1) || '%'
-		    OR lower(p.brand_name) % lower($1)
+		    OR lower(m.molecule_name) LIKE lower($1) || '%')`
+	fuzzyMatch = `(
+		       lower(p.brand_name) % lower($1)
 		    OR lower(p.generic_name) % lower($1)
-		    OR lower(m.molecule_name) % lower($1)
-		  )
+		    OR lower(m.molecule_name) % lower($1))`
+)
+
+// searchWhere runs the product search with one match rule, best match first.
+func (r *Repository) searchWhere(ctx context.Context, match, query string, limit int) ([]domain.Product, error) {
+	rows, err := r.db.Query(ctx, productSelect+`
+		WHERE NOT p.controlled AND `+match+`
 		ORDER BY
 		  CASE
 		    WHEN lower(p.brand_name) = lower($1)

@@ -5,7 +5,7 @@ import { uploadStockCsvAction } from "@/app/pharmacy-portal/actions";
 import { Notices, queryText, type SearchParams } from "@/components/portal/Notices";
 import { DashboardApiError, getSyncJob, type SyncJob } from "@/lib/portal/api";
 import { portalSession } from "@/lib/portal/data";
-import { CSV_HEADER, jobSummary } from "@/lib/portal/stock-csv";
+import { CSV_HEADER, jobSummary, rowErrorParts } from "@/lib/portal/stock-csv";
 
 export const metadata: Metadata = { title: "Upload stock CSV" };
 
@@ -52,15 +52,18 @@ function ImportReport({ job }: { job: SyncJob }) {
               </tr>
             </thead>
             <tbody>
-              {rowErrors.map((row, index) => (
-                <tr key={`${row.rowNumber ?? "x"}-${index}`}>
-                  <td>{row.rowNumber ?? "—"}</td>
-                  <td>
-                    <code className="id-value">{row.productId || "—"}</code>
-                  </td>
-                  <td>{row.message ?? "Rejected"}</td>
-                </tr>
-              ))}
+              {rowErrors.map((row, index) => {
+                const { productId, reason } = rowErrorParts(row);
+                return (
+                  <tr key={`${row.rowNumber ?? "x"}-${index}`}>
+                    <td>{row.rowNumber ?? "—"}</td>
+                    <td>
+                      <code className="id-value">{productId || "—"}</code>
+                    </td>
+                    <td>{reason}</td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
@@ -106,7 +109,8 @@ export default async function UploadPage({ searchParams }: PageProps) {
         <p className="csv-help">
           The first line must be <code>{CSV_HEADER}</code>. <code>quantity</code> is the total on hand
           (a whole number, 0 or more). <code>price_chhertum</code> is optional: leave it blank to keep the
-          current price. UTF-8, at most 1 MB. Valid rows are applied; any rejected rows are listed with a
+          current price. A last <code>medicine</code> column (as in the template) is only for you and is
+          ignored. UTF-8, at most 1 MB. Valid rows are applied; any rejected rows are listed with a
           reason.
         </p>
 

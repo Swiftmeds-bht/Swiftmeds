@@ -71,6 +71,14 @@ func ParseCSV(data []byte) (ParsedCSV, error) {
 		header[i] = strings.TrimSpace(header[i])
 	}
 
+	// An optional last "medicine" column is for people only: the portal's
+	// template fills it with the medicine's name so pharmacists can tell the
+	// rows apart, and the import ignores it (SCRUM-167).
+	hasMedicineColumn := len(header) > 2 && header[len(header)-1] == "medicine"
+	if hasMedicineColumn {
+		header = header[:len(header)-1]
+	}
+
 	hasPriceColumn := len(header) == 3 &&
 		header[0] == "product_id" &&
 		header[1] == "quantity" &&
@@ -101,6 +109,9 @@ func ParseCSV(data []byte) (ParsedCSV, error) {
 
 		recordNumber++
 		parsed.RowsTotal++
+		if hasMedicineColumn && len(record) == len(header)+1 {
+			record = record[:len(header)]
+		}
 
 		row, rowErr := parseCSVRow(recordNumber, record, hasPriceColumn)
 		if rowErr != nil {

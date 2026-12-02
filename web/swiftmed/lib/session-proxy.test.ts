@@ -67,15 +67,34 @@ describe("refreshInProxy", () => {
     expect(forwardedCookie(res)).toContain("other=1");
   });
 
-  it("keeps the session when the gateway is down, so the next request can try again", async () => {
+  it("keeps the session when the gateway is down, after one retry, so the next request can try again", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     const fetchFn = vi.fn(async () => {
       throw new TypeError("fetch failed");
     });
-    const res = await refreshInProxy(requestWith(expiring), { gatewayUrl, fetchFn, now: () => now });
+    const res = await refreshInProxy(requestWith(expiring), { gatewayUrl, fetchFn, now: () => now, retryDelayMs: 0 });
+    expect(fetchFn).toHaveBeenCalledTimes(2);
     expect(res.headers.get("set-cookie")).toBeNull();
     expect(res.headers.get("x-middleware-override-headers")).toBeNull();
     warn.mockRestore();
+  });
+
+  it("retries a refresh that did not reach the gateway, and keeps the patient signed in (SCRUM-165)", async () => {
+    const fetchFn = vi
+      .fn()
+      .mockRejectedValueOnce(new TypeError("fetch failed"))
+      .mockResolvedValueOnce(
+        json(200, { tokens: { accessToken: "new-access", refreshToken: "new-refresh", accessTokenExpiresAt: "2026-11-05T09:30:00Z" } }),
+      );
+    const res = await refreshInProxy(requestWith(expiring), { gatewayUrl, fetchFn, now: () => now, retryDelayMs: 0 });
+    expect(fetchFn).toHaveBeenCalledTimes(2);
+    expect(decodeSession(res.cookies.get(SESSION_COOKIE)?.value, now)).toMatchObject({ accessToken: "new-access" });
+  });
+
+  it("does not retry a refused refresh", async () => {
+    const fetchFn = vi.fn(async () => json(401, { error: "unauthorized" }));
+    await refreshInProxy(requestWith(expiring), { gatewayUrl, fetchFn, now: () => now, retryDelayMs: 0 });
+    expect(fetchFn).toHaveBeenCalledTimes(1);
   });
 
   it("does nothing while the token is fresh, without a refresh token, or in demo mode", async () => {
