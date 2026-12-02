@@ -25,7 +25,11 @@ if [ "${1:-}" = "--start-stack" ]; then
   shift
   echo "Starting the stack with ${HOLD_SECONDS}s holds ..."
   # Variables set in the shell win over .env when Compose fills in the file.
+  # The suite signs in far more often than the gateway's 10 sign-ins a minute
+  # per address allow, so this test stack gets a higher limit (E2E_AUTH_RATE_LIMIT);
+  # the default for every other stack is unchanged.
   HOLDS_HOLD_DURATION="${HOLD_SECONDS}s" EXPIRY_HOLD_DURATION="${HOLD_SECONDS}s" \
+    AUTH_RATE_LIMIT="${E2E_AUTH_RATE_LIMIT:-1000}" \
     "${COMPOSE[@]}" up -d --build --wait
   make seed
 fi
@@ -62,6 +66,8 @@ docker run --rm \
   -e E2E_WORKER_SECRET="$worker_secret" \
   -v "$ROOT/tests/e2e:/e2e" -w /e2e \
   --entrypoint bash "$CYPRESS_IMAGE" -c '
+    # axe-core for cy.checkAccessibility (package.json); the image has only Cypress.
+    [ -f node_modules/axe-core/axe.min.js ] || npm ci --no-audit --no-fund --loglevel=error || exit 1
     node scripts/forward.mjs traefik 3000 8080 &
     sleep 1
     exec cypress run --browser electron "$@"

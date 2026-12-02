@@ -9,21 +9,22 @@ const publicPages = [
   ["login", "/login"],
   ["password reset", "/forgot-password"],
   ["pharmacy registration", "/register/pharmacy"],
-  ["reserve without selected pharmacy", "/reserve"],
+  // Reserving needs an account, so a signed-out visitor is sent to log in first.
+  ["reserve without selected pharmacy (asks to log in)", "/reserve", "/login"],
   ["pharmacy details", "/pharmacy/40000000-0000-4000-8000-000000000001"],
 ];
 
-function checkPage(name, path) {
+function checkPage(name, path, expectedPath = path.split("?")[0]) {
   it(`${name} has no serious or critical WCAG 2.1 AA violations`, () => {
     cy.visit(path);
-    cy.location("pathname").should("eq", path.split("?")[0]);
+    cy.location("pathname").should("eq", expectedPath);
     cy.get("main").should("be.visible");
     cy.checkAccessibility();
   });
 }
 
 describe("Accessibility: public patient pages", () => {
-  for (const [name, path] of publicPages) checkPage(name, path);
+  for (const [name, path, expectedPath] of publicPages) checkPage(name, path, expectedPath);
 
   it("starts keyboard navigation at the visible skip link", () => {
     cy.visit("/");
